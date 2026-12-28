@@ -5,23 +5,25 @@ import { azar } from './azar.js';
 // volver a calcular el polvo estelar, incluso en la vista sin WebGL.
 export const RADIO = 12;
 
-let textura;
-function traza() {
+const texturas = new Map();
+function traza(historica) {
   return new Promise((resolve, reject) => {
     if (!('OffscreenCanvas' in window)) return reject();
     const tarea = new Worker(new URL('./trazar.js', import.meta.url), { type: 'module' });
     tarea.onmessage = e => { tarea.terminate(); resolve(e.data); };
     tarea.onerror = () => { tarea.terminate(); reject(); };
+    tarea.postMessage({ historica });
   }).catch(() => {
     const copia = document.createElement('canvas');
-    dibujaCarta(copia);
+    dibujaCarta(copia, historica);
     return copia;
   });
 }
 
-export async function proyecta(lienzo) {
-  textura ??= traza();
-  const imagen = await textura;
+export async function proyecta(lienzo, historica = false) {
+  // El atlas superpone el Ojo y la Fisura en su fecha, sobre un único fondo neutro.
+  if (!texturas.has(historica)) texturas.set(historica, traza(historica));
+  const imagen = await texturas.get(historica);
   if (!lienzo.isConnected) return;
   lienzo.width = imagen.width;
   lienzo.height = imagen.height;
@@ -29,7 +31,7 @@ export async function proyecta(lienzo) {
   lienzo.classList.add('lista');
 }
 
-export function dibujaCarta(lienzo) {
+export function dibujaCarta(lienzo, historica = false) {
   const rn = azar(11), lado = 1536, escala = lado / (2 * RADIO);
   lienzo.width = lienzo.height = lado;
   const c = lienzo.getContext('2d'), imagen = c.createImageData(lado, lado);
@@ -42,7 +44,7 @@ export function dibujaCarta(lienzo) {
 
   // Dos brazos de polvo cálido y dos más tenues, como en galaxia.js.
   for (let i = 0; i < lado; i++) {
-    const x = i / escala - RADIO, fisura = FISURA(x);
+    const x = i / escala - RADIO, fisura = historica ? -Infinity : FISURA(x);
     for (let j = 0; j < lado; j++) {
       const y = j / escala - RADIO, d = x * x + y * y;
       if (d > 144) continue;
@@ -56,7 +58,7 @@ export function dibujaCarta(lienzo) {
       const sombra = 1 - .91 * Math.exp(-s * 14) * (x > -6 ? 1 : 0);
       const bruma = nube * nube * (1 + 6 * brazo ** 4 + 2 * brazo) * (y < fisura ? .65 : 1) * sombra;
       const nucleo = 295 * Math.exp(-d * .76) + 140 * Math.exp(-r * .52) * (nube + .3);
-      const rojo = grieta * (90 + nube * 500) * sombra;
+      const rojo = historica ? 0 : grieta * (90 + nube * 500) * sombra;
       const k = (i + j * lado) * 4;
       imagen.data[k] = nucleo + 124 * bruma + rojo + 9;
       imagen.data[k + 1] = nucleo * .68 + 86 * bruma + rojo * .19 + 7;
@@ -72,7 +74,7 @@ export function dibujaCarta(lienzo) {
     const g = i % 7 ? Math.PI * (i % 2 + (i % 5 > 2 ? .5 : 0)) + r * .42 + (rn() + rn() + rn() - 1.5) * .7 : rn() * Math.PI * 2;
     const x = r * Math.cos(g), y = r * Math.sin(g);
     const tam = .5 + rn() ** 5 * 1.7;
-    c.globalAlpha = (.16 + rn() * .8) * Math.min(1, (11 - r) / 3) * (y < FISURA(x) ? .55 : 1);
+    c.globalAlpha = (.16 + rn() * .8) * Math.min(1, (11 - r) / 3) * (!historica && y < FISURA(x) ? .55 : 1);
     c.fillStyle = i % 5 === 0 ? '#8abcef' : i % 3 ? '#ffe7bb' : '#ed9654';
     c.fillRect(x * escala, y * escala, tam, tam);
     if (tam > 2 && i % 5 === 1) {

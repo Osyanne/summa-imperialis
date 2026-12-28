@@ -6,6 +6,16 @@ Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.0
 
 [Explorar la galaxia](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#explorar) · [Abrir la vitrina de reliquias](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#reliquias) · [Consultar pueblos y facciones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo)
 
+## Atlas histórico
+
+[Comparar el Imperium de Ullanor con el de la Gran Fisura](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#atlas/gran-fisura/imperium/ullanor) · [Seguir las flotas tiránidas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#atlas/macragge/tiranidos)
+
+En **Inicio → Atlas histórico** hay 21 cortes, incluidas las 16 épocas del curso. Elige una fecha, usa las flechas o pulsa ▶ para reproducir la secuencia. Toca el nombre de una facción para seguirla. El botón con la mira centra el mapa en el lugar destacado de cada informe. Cambiar de época conserva el encuadre. **Comparar** fija una segunda fecha y muestra en marfil los contornos de referencia que cambiaron.
+
+Las regiones son reconstrucciones ilustrativas de influencia y pueden solaparse. Las flechas resumen movimientos y campañas. El rayado identifica los dominios aislados de Nihilus y el punteado fino representa criptas latentes. La escala temporal varía de un hito al siguiente. En cada informe se pueden consultar las fuentes y los criterios de representación.
+
+La ruta `#atlas/época/facción/referencia` admite enlaces a comparaciones, por ejemplo `#atlas/herejia/imperium/ullanor`. Usa `todas` para ver el conjunto. La aplicación guarda la última selección en `umbral.atlas` dentro del progreso local.
+
 ## Tu expediente de historiador imperial
 
 [El último parte de Cadia](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#historiador/cadia) abre el primero de seis encargos. Escucha al Escriba, consulta los dos registros y decide qué ocurrió. Si fallas, una pista te dirige al pasaje clave. Al acertar, el informe recibe tu sello y muestra la explicación.
@@ -38,7 +48,7 @@ Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo s
 
 ### Aplicación instalada
 
-Instala el APK 1.2 sobre la aplicación anterior para actualizar el icono de Android. Conserva tus datos y evita desinstalarla. La dirección web y el identificador del paquete siguen siendo los mismos para mantener el progreso y las actualizaciones.
+El APK 1.3 incluye el atlas para usarlo desde el primer inicio sin red. Si ya tienes la versión 1.2 puedes recibir el atlas al conectarte por Wi-Fi. Conserva tus datos y evita desinstalarla. La dirección web y el identificador del paquete siguen siendo los mismos para mantener el progreso y las actualizaciones.
 
 [Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Summa Imperialis sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
 
@@ -110,6 +120,7 @@ Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipograf
 | Editar los temas IV a VI, VII a IX y X a XII con sus fichas y fuentes | `contenido/imperio.js`, `ejercitos.js`, `fronteras.js` |
 | Editar la cronología y los colores de la galaxia | `contenido/sucesos.js`, `escena/aspectos.js` |
 | Editar las ampliaciones, los pueblos y los datos de cada pieza | `contenido/ampliaciones.js`, `contenido/pueblos.js`, `contenido/reliquias.js` |
+| Editar los cortes del atlas, las fronteras y la comparación | `contenido/eras.js`, `contenido/frentes.js`, `escena/fronteras.js` y `vistas/atlas.js` |
 | Editar los destinos, las rutas y la proyección de la carta | `contenido/atlas.js`, `contenido/territorios.js`, `escena/carta.js`, `vistas/explorar.js` y `vistas/camara.js` |
 | Ajustar el lector, las voces y el ambiente | `vistas/cronista.js`, `vistas/locucion.js`, `vistas/sonido.js`, `vistas/ambiente.js` y `recursos/sonido/` |
 | Ajustar una ilustración, su encuadre o sus créditos | `contenido/portadas.js`, `contenido/fuentes.js` y `vistas/arte.js` |

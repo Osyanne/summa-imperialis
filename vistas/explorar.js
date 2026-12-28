@@ -4,8 +4,11 @@ import { NUMEROS, temas } from '../contenido/temas.js';
 import { lamina } from './arte.js';
 import { $, archivo, arteFicha, botonNotas, abreNotas } from './comun.js';
 import { camara } from './camara.js';
+import { atlas } from './atlas.js';
 
-export function explorar({ panel, progreso, guarda }, { id, vuelta }) {
+export function explorar(ctx, lugar) {
+  if (lugar.historico) return atlas(ctx, lugar);
+  const { panel, progreso, guarda } = ctx, { id, vuelta } = lugar;
   panel.innerHTML = `
     <div class="carta" aria-label="Carta de navegación imperial" role="group">
       <div class="disco" aria-hidden="true">
@@ -24,6 +27,7 @@ export function explorar({ panel, progreso, guarda }, { id, vuelta }) {
         <label for="recorrido">Carta de navegación</label>
         <select id="recorrido" aria-label="Ruta de exploración">${rutas.map((r, i) => `<option value="${i}">${r}</option>`).join('')}</select>
       </div>
+      <a class="al-atlas" href="#atlas">Atlas histórico <span>Comparar épocas →</span></a>
       <div class="destino">
         <div class="cambio">
           <button type="button" aria-label="Destino anterior">‹</button>

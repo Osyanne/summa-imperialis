@@ -20,14 +20,18 @@ export function inicio({ panel, progreso }) {
     : 'Escena ' + paso + ' de ' + t.escenas.length;
   const portada = preguntas ? t.portada : t.escenas[paso - 1].ilustracion;
   const parada = destinos.find(d => d.id === progreso.destino);
-  panel.innerHTML = `<a class="portal-carta" href="#explorar${parada ? '/' + parada.id : ''}">
+  panel.innerHTML = `<div class="portal-carta">
       <div class="mini-carta" aria-hidden="true"><canvas></canvas>
         ${destinos.map(d => `<i style="left:${50 + d.punto[0]*100/24}%;top:${50 + d.punto[1]*100/24}%" class="${d === (parada ?? destinos[0]) ? 'aqui' : ''}"></i>`).join('')}
       </div>
-      <span class="leyenda-carta"><small>Atlas imperial · 12 destinos</small>
+      <a class="leyenda-carta" href="#explorar${parada ? '/' + parada.id : ''}"><small>Atlas imperial · 12 destinos</small>
         <strong>Explorar la galaxia</strong><span>${parada ? 'Retomar en ' + parada.nombre : 'Tres rutas entre Terra y la Gran Fisura'} <b>→</b></span>
-      </span>
-    </a><section class="siguiente">
+      </a>
+      <a href="#atlas" class="acceso-atlas">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 4h18M5 24h18M8 4v3q0 4 6 7-6 3-6 7v3M20 4v3q0 4-6 7 6 3 6 7v3M10 9h8M10 21l4-3 4 3"/></svg>
+        Atlas histórico <span>Comparar épocas →</span>
+      </a>
+    </div><section class="siguiente">
       ${imagen(portada, 'portada')}
       <p class="orden">Volumen ${NUMEROS[i]} <span>· ${posicion}</span></p>
       <h2 tabindex="-1">${t.titulo}</h2>

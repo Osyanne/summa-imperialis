@@ -2,12 +2,12 @@ import { proyecta, RADIO } from '../escena/carta.js';
 import { $ } from './comun.js';
 
 // Desplazamiento del centro en píxeles y ampliación respecto a la vista completa.
-export function camara(mapa, marcas, aumento = 1) {
+export function camara(mapa, marcas, aumento = 1, rotula) {
   const fondo = $('.disco', mapa), dedos = new Map();
   const [menos, centro, mas] = mapa.parentNode.querySelectorAll('.aumentos button');
   let x = 0, y = 0, escala = aumento, ancho, alto, unidad, arrastre = false;
   const limita = (v, max) => Math.max(-max, Math.min(max, v));
-  proyecta($('canvas', fondo));
+  proyecta($('canvas', fondo), mapa.classList.contains('historica'));
 
   function pinta() {
     const u = unidad * escala;
@@ -25,6 +25,7 @@ export function camara(mapa, marcas, aumento = 1) {
     mapa.classList.toggle('compacto', u < 24);
     mapa.classList.toggle('minimo', u < 15);
     mapa.classList.toggle('mediano', u >= 24 && u < 34);
+    rotula?.(u);
     menos.disabled = escala <= 1;
     mas.disabled = escala >= 4;
     centro.textContent = Math.round(escala * 100) + ' %';
@@ -91,11 +92,11 @@ export function camara(mapa, marcas, aumento = 1) {
   };
   mapa.onlostpointercapture = mapa.onpointercancel = mapa.onpointerup = e => dedos.delete(e.pointerId);
   mapa.addEventListener('click', e => {
-    if (arrastre && e.detail && e.target.closest('.astro')) e.stopPropagation();
+    if (arrastre && e.detail && e.target.closest('.astro, [data-capa]')) e.stopPropagation();
   }, true);
   ajusta();
   const observador = new ResizeObserver(ajusta);
   observador.observe(mapa);
-  return { salir: () => observador.disconnect(), get escala() { return escala; }, enfoca,
+  return { pinta, localiza(punto) { acerca(Math.max(1.8, escala)); enfoca(punto); }, salir: () => observador.disconnect(), get escala() { return escala; }, enfoca,
     tecla: k => ({ '+': mas, '=': mas, '-': menos, '0': centro })[k]?.click() };
 }

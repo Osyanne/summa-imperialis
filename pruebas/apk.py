@@ -56,6 +56,16 @@ def prueba(z, navegador):
     v = p.locator
     p.goto(URL)
     expect(v(".siguiente img")).to_have_attribute("src", "recursos/arte/galaxia.jpg")
+    v(".acceso-atlas").tap()
+    expect(v(".historica canvas.lista")).to_be_visible(timeout=15000)
+    v(".mandos-atlas select").select_option("imperium")
+    v(".contrastar").tap()
+    v("#fecha-base").select_option("herejia")
+    expect(v(".huella")).to_have_count(1)
+    p.reload()
+    expect(v("#fecha-base")).to_have_value("herejia")
+    expect(v(".cicatriz")).to_have_count(1)
+    p.goto(URL)
     v(".portal-carta").tap()
     expect(v(".otro-rumbo")).to_be_visible()
     assert v(".carta").bounding_box()["height"] > 200

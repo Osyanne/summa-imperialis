@@ -263,6 +263,88 @@ def cronista(pagina, url):
     print("Grabaciones, avance, respuestas y pausas de El Escriba verificados.", flush=True)
 
 
+def atlas_historico(navegador, url):
+    p = navegador.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                           has_touch=True, reduced_motion="reduce")
+    errores = []
+    p.on("pageerror", lambda e: errores.append(str(e)))
+    arte_local(p)
+    v = p.locator
+    p.goto(url + "/?movil")
+    v(".acceso-atlas").tap()
+    expect(v(".historica canvas.lista")).to_be_visible(timeout=15000)
+    expect(v(".cicatriz")).to_have_count(1)
+    fechas = v(".paso-atlas select")
+    expect(fechas.locator("option")).to_have_count(21)
+    fechas.select_option("herejia")
+    expect(v(".cicatriz")).to_have_count(0)
+    v(".insignia").filter(has_text="Leales").tap()
+    expect(v(".mandos-atlas select")).to_have_value("imperium")
+    v(".contrastar").tap()
+    expect(v("#fecha-base")).to_have_value("ullanor")
+    expect(v(".huella")).to_have_count(1)
+    v(".localizar").tap()
+    expect(v(".aumentos button").nth(1)).to_have_text("180 %")
+    antes = v(".disco").evaluate("e => e.style.transform")
+    v(".paso-atlas button").nth(1).tap()
+    expect(fechas).to_have_value("asedio-terra")
+    assert antes == v(".disco").evaluate("e => e.style.transform")
+    assert p.url.endswith("#atlas/asedio-terra/imperium/ullanor")
+    v(".aumentos button").nth(1).tap()
+    v(".bitacora [data-notas]").tap()
+    expect(v(".ventana .fuentes a").first).to_be_visible()
+    p.keyboard.press("Escape")
+    v(".bitacora [data-ficha]").tap()
+    expect(v(".ventana h2")).to_contain_text("Imperium")
+    p.keyboard.press("Escape")
+    v(".menu .inicio").tap()
+    v(".acceso-atlas").tap()
+    expect(fechas).to_have_value("asedio-terra")
+    expect(v("#fecha-base")).to_have_value("ullanor")
+    v(".contrastar").tap()
+    v(".mandos-atlas select").select_option("tau")
+    v(".ir-fase").tap()
+    expect(fechas).to_have_value("damocles")
+    v(".reloj-atlas input").fill("19")
+    expect(fechas).to_have_value("gran-fisura")
+    v(".reproducir").tap()
+    expect(fechas).to_have_value("asedio-cienaga-mortal", timeout=8000)
+    expect(v(".reproducir")).to_have_attribute("aria-label", "Reproducir épocas")
+    v(".cab-atlas a").tap()
+    expect(v(".astro")).to_have_count(12)
+    v(".al-atlas").tap()
+    expect(fechas).to_have_value("asedio-cienaga-mortal")
+    v(".enlaces-atlas a[href^='#epocas']").tap()
+    expect(v(".tiempo input")).to_have_value("15")
+    v(".suceso a[href^='#atlas']").tap()
+    expect(fechas).to_have_value("asedio-cienaga-mortal")
+    expect(v(".mandos-atlas select")).to_have_value("")
+    for ancho, alto in [(320, 568), (390, 844), (844, 390), (1280, 768)]:
+        p.set_viewport_size({"width": ancho, "height": alto})
+        p.wait_for_function("w => innerWidth === w", arg=ancho)
+        p.wait_for_timeout(100)
+        # Al reducir el tamaño, los rótulos que no caben pasan a ser puntos.
+        solapes = p.evaluate("""() => {
+          const lista = document.querySelector('.paso-atlas select');
+          const fallos = [];
+          for (let i=0; i<lista.length; i++) {
+            lista.selectedIndex = i;
+            lista.dispatchEvent(new Event('change'));
+            const marcas = [...document.querySelectorAll('.insignia:not([hidden],.abreviada)')];
+            const zonas = marcas.map(m => m.getBoundingClientRect());
+            zonas.forEach((a,j) => zonas.slice(j+1).forEach(b => {
+              if (Math.min(a.right,b.right)-Math.max(a.left,b.left)>2 &&
+                  Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>5) fallos.push(lista.value);
+            }));
+          }
+          return fallos;
+        }""")
+        assert not solapes, (ancho, solapes)
+    assert not errores, errores
+    p.close()
+    print("Atlas histórico, comparación, hitos, filtros, reproducción, zoom y 21 fechas en cuatro pantallas verificados.")
+
+
 def explorar_y_escuchar(pagina, url):
     arte_local(pagina)
     errores = []
@@ -479,6 +561,7 @@ if __name__ == "__main__":
             direccion = servidor.stdout.readline().strip().split()[-1]
             with sync_playwright() as playwright:
                 navegador = playwright.chromium.launch(channel="chrome")
+                atlas_historico(navegador, direccion)
                 cabecera_escritorio(navegador, direccion)
                 visor(navegador, direccion)
                 cronicas(navegador, direccion)

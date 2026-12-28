@@ -13,6 +13,18 @@ const lex = (titulo, pagina) => ({
 });
 
 export const fuentes = {
+  'at-macragge': lex('La batalla de Macragge y su datación', 'Battle_of_Macragge'),
+  'at-m41': lex('Campañas del milenio 41', '41st_millennium'),
+  'at-bestia': lex('La Guerra de la Bestia', 'Waaagh%21_The_Beast'),
+  'at-tormenta': lex('La Tormenta de la Ira del Emperador', 'Storm_of_the_Emperor%27s_Wrath'),
+  'at-damocles': lex('La Cruzada del Golfo de Damocles', 'Damocles_Crusade'),
+  'at-pech': lex('El sistema Pech', 'Pech_System'),
+  'at-ruina': lex('La Tormenta de la Ruina', 'Ruinstorm'),
+  'at-imperio': lex('El territorio del Imperium', 'Imperium_of_Man'),
+  'at-nexo': lex('Nexo de Marea Estelar', 'Startide_Nexus'),
+  'at-vedik': oficial('La expansión T’au desde el Atolón Nem’yar', '/en-gb/articles/hpnzsarg/why-are-the-tau-an-imperials-fighting-over-the-vedik-system-kill-team-chalnath-has-answers/'),
+  'at-ultramar': oficial('Los quinientos mundos de Ultramar', '/en-gb/articles/xwfy1vuo/500-worlds-titus-are-there-really-500-worlds-in-the-realm-of-ultramar/'),
+  'at-vigilus': oficial('Vigilus y el paso de Nachmund', '/en-gb/articles/C56PjXhe/war-zone-nachmund-rift-war-reveals-the-next-phase-in-the-battle-for-imperium-nihilus/'),
   'am-nachmund': lex('Guantelete de Nachmund', "Nachmund_Gauntlet"),
   'am-navega': lex('Navegantes', "Navigator"),
   'am-malcador': lex('Malcador', "Malcador_the_Sigillite"),

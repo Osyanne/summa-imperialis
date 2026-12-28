@@ -56,7 +56,8 @@ test('el instalador incluye los iconos, las escenas, el atlas y todo el audio, s
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icono.sizes);
   }
   for (const ruta of ['index.html', 'vistas/inicio.js', 'contenido/minutos.js', 'contenido/legiones.js',
-    'contenido/historia.js', 'contenido/lecturas.js', 'escena/carta.js', 'recursos/three/three.core.js']) {
+    'contenido/historia.js', 'contenido/lecturas.js', 'escena/carta.js', 'contenido/frentes.js',
+    'contenido/eras.js', 'escena/fronteras.js', 'vistas/atlas.js', 'recursos/three/three.core.js']) {
     assert.ok(rutas.includes(ruta));
     assert.ok(sw.includes(ruta));
   }
