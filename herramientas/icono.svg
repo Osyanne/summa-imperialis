@@ -1,28 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="fondo" cy=".45"><stop stop-color="#751f14"/><stop offset=".72" stop-color="#2c0f0b"/><stop offset="1" stop-color="#100909"/></radialGradient>
-    <linearGradient id="oro" x2=".15" y2="1"><stop stop-color="#f7be6b"/><stop offset=".4" stop-color="#ffedb8"/><stop offset=".67" stop-color="#dfa056"/><stop offset="1" stop-color="#91501e"/></linearGradient>
-    <g id="hoja">
-      <path fill="url(#oro)" d="M239 256Q195 212 117 216V332Q190 330 239 363Z"/>
-      <path d="M134 241Q184 239 222 266M134 265Q184 263 222 290M134 289Q184 287 222 314M134 313Q184 311 222 338" fill="none" stroke="#823918" stroke-width="8"/>
-      <path d="M96 231V353Q176 349 242 382L256 397" fill="none" stroke="#eeb35e" stroke-width="11"/>
+    <radialGradient id="fondo" cy=".42">
+      <stop stop-color="#722615"/><stop offset=".58" stop-color="#39120c"/><stop offset=".89" stop-color="#180907"/><stop offset="1" stop-color="#0e0706"/>
+    </radialGradient>
+    <linearGradient id="oro" x1="0" x2=".15" y1="0" y2="1">
+      <stop stop-color="#ffedb4"/><stop offset=".28" stop-color="#edac54"/><stop offset=".53" stop-color="#fff0b1"/><stop offset=".8" stop-color="#bc6929"/><stop offset="1" stop-color="#ffce70"/>
+    </linearGradient>
+    <linearGradient id="ala" gradientUnits="userSpaceOnUse" x1="100" x2="150" y1="164" y2="327">
+      <stop stop-color="#ffe09b"/><stop offset=".24" stop-color="#d4903f"/><stop offset=".49" stop-color="#ffe5a3"/><stop offset=".72" stop-color="#efaf54"/><stop offset="1" stop-color="#a0571d"/>
+    </linearGradient>
+    <g id="mitad">
+      <path fill="url(#ala)" d="M64 161H192L172 197 213 230 188 208 201 218 175 335 150 330 176 239 138 324 112 312 160 227 101 303 81 287 146 215 71 272 57 250 138 202 52 232 43 207 146 184 39 189 30 161Z"/>
+      <path fill="#71350e" opacity=".68" d="M37 178L164 173 146 184 39 189Z M46 219L144 196 138 202 52 232Z M63 262L150 208 146 215 71 272Z M91 296L166 218 160 227 101 303Z M125 319L182 229 176 239 138 324Z M162 333L192 238 175 335Z"/>
+      <path fill="#ffebaf" d="M30 161H192L186 169H38Z M43 207L146 184 140 189 48 214Z M57 250L138 202 132 210 61 256Z"/>
+      <path fill="url(#oro)" d="M256 208L218 178 224 165 200 159 185 171 193 143 218 137 253 143 238 151 247 162 239 174 256 185Z"/>
+      <path fill="url(#ala)" d="M256 206L202 177 185 199 212 220 188 322 214 311 223 275 230 303 237 291 226 245 256 263Z"/>
+      <path fill="url(#oro)" d="M238 283L247 300 223 337 239 365 220 367 202 339Z M202 338L188 359 192 378 173 361 186 340 211 329Z"/>
     </g>
-    <path id="rayo" fill="url(#oro)" d="M253 217L248 110 256 82 264 110 259 217Z"/>
+    <g id="ave">
+      <use href="#mitad"/><use href="#mitad" transform="translate(512 0) scale(-1 1)"/>
+      <path d="M256 185L303 200 276 232 284 276 268 254 275 317 256 359 237 317 244 254 228 276 236 232 209 200Z" fill="url(#oro)"/>
+      <path fill="#75401b" opacity=".58" d="M256 185L303 200 276 232 284 276 268 254 275 317 256 359Z"/>
+      <path fill="#fff0bd" d="M256 190L262 225 256 328 250 225Z"/>
+      <path fill="#34110a" d="M217 144L235 148 225 153Z"/>
+      <path fill="#ffc36c" d="M225 146H231L227 150Z"/>
+    </g>
   </defs>
-  <path fill="url(#fondo)" d="M0 0H512V512H0Z"/>
-  <circle cx="256" cy="256" r="220" fill="none" stroke="#b07b49" stroke-width="3"/>
-  <circle cx="256" cy="256" r="211" fill="none" stroke="#a9602a" stroke-dasharray="2 12" stroke-width="7"/>
-  <use href="#rayo" transform="rotate(-64 256 256)"/>
-  <use href="#rayo" transform="rotate(-48 256 256)"/>
-  <use href="#rayo" transform="rotate(-32 256 256)"/>
-  <use href="#rayo" transform="rotate(-16 256 256)"/>
-  <use href="#rayo" transform="rotate(16 256 256)"/>
-  <use href="#rayo" transform="rotate(32 256 256)"/>
-  <use href="#rayo" transform="rotate(48 256 256)"/>
-  <use href="#rayo" transform="rotate(64 256 256)"/>
-  <path fill="url(#oro)" stroke="#43150c" stroke-width="8" d="M256 65 L292 185 355 205 292 223 256 274 220 223 157 205 220 185Z"/>
-  <path fill="#7b160f" d="M256 151L273 205 256 238 239 205Z"/>
-  <path fill="#ffd780" d="M248 256H264V368L256 383 248 368Z"/>
-  <use href="#hoja"/><use href="#hoja" transform="translate(512) scale(-1 1)"/>
-  <path fill="#f6be74" d="M256 372L273 392 256 424 239 392Z"/>
+  <g id="medallon">
+    <path fill="url(#fondo)" d="M0 0H512V512H0Z"/>
+    <circle cx="256" cy="256" r="245" fill="none" stroke="url(#oro)" stroke-width="5"/>
+    <circle cx="256" cy="256" r="229" fill="none" stroke="#a56934" stroke-dasharray="2 10" stroke-width="8"/>
+    <circle cx="256" cy="256" r="216" fill="none" stroke="#88542f" stroke-width="2"/>
+    <path d="M256 49L264 76 256 110 248 76Z M256 407L264 433 256 463 248 433Z" fill="url(#oro)"/>
+    <path d="M149 113L224 99 M288 99L363 113 M149 399L224 413 M288 413L363 399" stroke="#ac6d32" stroke-width="2"/>
+  </g>
+  <use id="insignia" href="#ave" transform="translate(28 20) scale(.89)"/>
 </svg>

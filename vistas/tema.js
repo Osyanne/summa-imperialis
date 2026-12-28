@@ -3,7 +3,7 @@ import { minutos, anotaMinuto, elegida, sesionBreve } from '../contenido/minutos
 import { baraja, marcarLectura, lectura, temaInicial, resultado } from '../logica.js';
 import { lecturas } from '../contenido/lecturas.js';
 import { lamina } from './arte.js';
-import { $, abreNotas, archivo, botonNotas, prosa, sello } from './comun.js';
+import { $, abreNotas, archivo, botonNotas, pasajes, prosa, sello } from './comun.js';
 
 function profundizar(i, n) {
   const id = lecturas[temas[i].id][n - 1], f = archivo.find(f => f.id === id);
@@ -57,14 +57,14 @@ export function minuto(ctx, { i, minuto: id }) {
     $('.acciones', panel).insertAdjacentHTML('beforeend', `<a href="#" class="boton discreto">Terminar</a>
       ${siguiente ? `<a class="boton" data-cambia href="#minuto/${siguiente.id}">Otra lectura</a>` : '<a class="boton" href="#temas">Volúmenes</a>'}`);
     if (ahora) {
-      if (e.adivina) ctx.sonido.escena(e, true, clave);
+      if (e.adivina) ctx.sonido.escena({ ...e, mas: [] }, true, clave);
       const aviso = $('.veredicto', panel);
       aviso.focus({ preventScroll: true });
       aviso.scrollIntoView({ block: 'center' });
     }
   };
   const respuesta = elegida(progreso, m);
-  ctx.sonido.escena(e, !!(e.adivina && respuesta), clave);
+  ctx.sonido.escena({ ...e, mas: [] }, !!(e.adivina && respuesta), clave);
   if (respuesta) responde(respuesta, false);
   else caja.onclick = ev => {
     const b = ev.target.closest('button');
@@ -89,7 +89,7 @@ export function lee(ctx, { i, n, consulta }) {
       <div class="cuerpo"><p class="aviso-voz" role="status"></p><p class="capitular">${prosa(e.texto)}</p>
       ${e.adivina ? `<h3 class="adivina">${e.adivina.pregunta}</h3>${falta ? opciones(e.adivina.opciones) : `<div class="cuenta"><p class="veredicto">${intento === e.adivina.opciones[0] ? `${sello()}Lo has adivinado.` : `No fue eso, sino esto: ${e.adivina.opciones[0].toLowerCase()}.`}</p><p>${prosa(e.adivina.cuenta)}</p></div>`}` : ''}</div>
       <div class="acciones"><a class="boton discreto" href="#${id}${n > 1 ? `/${n - 1}` : ''}" data-cambia>Atrás</a>${falta ? '' : `${botonNotas(e)}<a class="boton" href="#${id}/${ultima ? 'preguntas' : n + 1}" data-cambia>${ultima ? 'Preguntas' : 'Seguir'}</a>`}</div>`;
-    if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', profundizar(i, n));
+    if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', pasajes(e) + profundizar(i, n));
     if (consulta) {
       const pendiente = temas[temaInicial(ctx.progreso, temas)], l = lectura(ctx.progreso, pendiente);
       const seguir = l ? `<a class="boton" href="#${pendiente.id}/${l.paso}">Retomar curso</a>` : `<a class="boton" href="#${id}">Ver volumen</a>`;

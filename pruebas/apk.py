@@ -23,7 +23,7 @@ def prueba(z, navegador):
         recurso = "assets/sitio/" + ruta
         assert recurso in entradas, recurso
         assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
-    assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 65
+    assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 66
     fallos = []
 
     def local(peticion):
@@ -56,6 +56,21 @@ def prueba(z, navegador):
     v = p.locator
     p.goto(URL)
     expect(v(".siguiente img")).to_have_attribute("src", "recursos/arte/galaxia.jpg")
+    v(".portal-carta").tap()
+    expect(v(".otro-rumbo")).to_be_visible()
+    assert v(".carta").bounding_box()["height"] > 200
+    destino = p.url
+    v(".otro-rumbo").tap()
+    p.wait_for_function("anterior => location.href !== anterior", arg=destino)
+    p.goto(URL + "#archivo")
+    v(".pueblo summary").filter(has_text="Necrones").tap()
+    v(".pueblo [data-ficha=sautekh]").tap()
+    expect(v(".ventana h2")).to_contain_text("Sautekh")
+    p.goto(URL + "#reliquias")
+    expect(v(".rueda button")).to_have_count(12)
+    v(".rueda button").nth(7).tap()
+    expect(v(".cartela h2")).to_have_text("Piedra espiritual")
+    p.goto(URL)
     v(".descarga").tap()
     v(".comprobar").tap()
     expect(v(".estado-descarga")).to_contain_text("sin conexión")

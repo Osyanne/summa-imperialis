@@ -4,6 +4,8 @@ import { minutos, sesionBreve } from '../contenido/minutos.js';
 import { lectura, pendientes, temaInicial } from '../logica.js';
 import { botonDescarga } from './descarga.js';
 import { credencial } from './historiador.js';
+import { destinos } from '../contenido/atlas.js';
+import { proyecta } from '../escena/carta.js';
 
 /** La portada de bolsillo siempre propone la próxima lectura, incluso al
  * volver desde otro tema, un minuto de lore o el mapa galáctico. */
@@ -17,7 +19,15 @@ export function inicio({ panel, progreso }) {
   const posicion = preguntas ? 'Pregunta ' + (l.pregunta + 1) + ' de ' + t.preguntas.length
     : 'Escena ' + paso + ' de ' + t.escenas.length;
   const portada = preguntas ? t.portada : t.escenas[paso - 1].ilustracion;
-  panel.innerHTML = `<section class="siguiente">
+  const parada = destinos.find(d => d.id === progreso.destino);
+  panel.innerHTML = `<a class="portal-carta" href="#explorar${parada ? '/' + parada.id : ''}">
+      <div class="mini-carta" aria-hidden="true"><canvas></canvas>
+        ${destinos.map(d => `<i style="left:${50 + d.punto[0]*100/24}%;top:${50 + d.punto[1]*100/24}%" class="${d === (parada ?? destinos[0]) ? 'aqui' : ''}"></i>`).join('')}
+      </div>
+      <span class="leyenda-carta"><small>Atlas imperial · 12 destinos</small>
+        <strong>Explorar la galaxia</strong><span>${parada ? 'Retomar en ' + parada.nombre : 'Tres rutas entre Terra y la Gran Fisura'} <b>→</b></span>
+      </span>
+    </a><section class="siguiente">
       ${imagen(portada, 'portada')}
       <p class="orden">Volumen ${NUMEROS[i]} <span>· ${posicion}</span></p>
       <h2 tabindex="-1">${t.titulo}</h2>
@@ -36,10 +46,11 @@ export function inicio({ panel, progreso }) {
         <span>Un minuto de lore<small>${siguiente ? siguiente.escena.titulo : 'Volver a las lecturas'}</small></span>
         <b>${leidas} / ${minutos.length}</b>
       </a>
-      <a class="atajo" href="?3d">
+      <a class="atajo" href="#reliquias">
         <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-28 16 16)"/><circle cx="16" cy="16" r="10"/><circle cx="27" cy="7" r="2"/></svg>
-        <span>Anillo 3D<small>Recorre los doce volúmenes</small></span>
+        <span>Vitrina de reliquias<small>12 piezas en 3D · Historia de cada objeto</small></span>
       </a>
       ${botonDescarga}
     </section>`;
+  proyecta(panel.querySelector('.mini-carta canvas'));
 }

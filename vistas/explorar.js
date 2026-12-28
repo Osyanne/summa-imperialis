@@ -1,10 +1,11 @@
 import { destinos, rutas } from '../contenido/atlas.js';
+import { territorios } from '../contenido/territorios.js';
 import { NUMEROS, temas } from '../contenido/temas.js';
 import { lamina } from './arte.js';
-import { $, archivo, arteFicha } from './comun.js';
+import { $, archivo, arteFicha, botonNotas, abreNotas } from './comun.js';
 import { camara } from './camara.js';
 
-export function explorar({ panel }, { id, vuelta }) {
+export function explorar({ panel, progreso, guarda }, { id, vuelta }) {
   panel.innerHTML = `
     <div class="carta" aria-label="Carta de navegación imperial" role="group">
       <div class="disco" aria-hidden="true">
@@ -31,12 +32,12 @@ export function explorar({ panel }, { id, vuelta }) {
         </div>
         <article aria-live="polite"></article>
       </div>
-      <a class="enlace regreso" href="#">← Volver a los arcos</a>
+      <a class="enlace regreso" href="#">← Volver al inicio</a>
     </div>`;
 
   const carta = $('.carta', panel), ruta = $('#recorrido', panel), lista = $('.cambio select', panel);
   const [antes, despues] = panel.querySelectorAll('.cambio button');
-  let actual = destinos.find(d => d.id === id) ?? destinos[0], visibles;
+  let actual = destinos.find(d => d.id === (id || progreso.destino)) ?? destinos[0], visibles;
   const marcas = destinos.map(d => {
     const nodo = document.createElement('button');
     nodo.type = 'button';
@@ -52,6 +53,8 @@ export function explorar({ panel }, { id, vuelta }) {
 
   function elige(d) {
     actual = d;
+    const informe = territorios[d.id];
+    if (progreso.destino !== d.id) { progreso.destino = d.id; guarda(); }
     const i = temas.findIndex(t => t.id === d.tema);
     const ficha = archivo.find(f => f.id === d.ficha);
     lista.value = d.id;
@@ -62,10 +65,23 @@ export function explorar({ panel }, { id, vuelta }) {
     $('article', panel).innerHTML = `
       ${lamina(arteFicha(ficha.id), 'grabado')}
       <p class="orden">${rutas[d.ruta]}</p><h2 tabindex="-1">${d.nombre}</h2>
+      <small class="region">${informe.clase}</small>
       <p class="relato">${d.texto}</p>
+      <section class="informe-carta"><h3>${informe.titulo}</h3>
+        <p>${informe.historia}</p><p>${informe.huella}</p>
+        <button type="button" class="otro-rumbo">${informe.rumbo} · ${destinos.find(x => x.id === informe.enlace).nombre} →</button>
+      </section>
       <p class="referencias"><a class="termino" data-ficha="${ficha.id}" href="#archivo/${ficha.id}">Ficha · ${ficha.nombre}</a>
-        ${d.epoca ? `<a class="termino" href="#epocas/${d.epoca}">Ver época</a>` : ''}</p>
+        ${d.epoca ? `<a class="termino" href="#epocas/${d.epoca}">Ver época</a>` : ''}${botonNotas(informe)}</p>
       <a class="boton viaje" href="#consulta/${d.id}">Leer escena ${d.escena} <small>· Volumen ${NUMEROS[i]}</small> →</a>`;
+    $('[data-notas]', panel).onclick = () => abreNotas(informe, d.nombre);
+    $('.otro-rumbo', panel).onclick = () => {
+      actual = destinos.find(x => x.id === informe.enlace);
+      if (!visibles.includes(actual)) ruta.value = '0';
+      filtra();
+      $('h2', panel).focus({ preventScroll: true });
+    };
+    $('.travesia', panel).scrollTop = 0;
     history.replaceState({ ruta: +ruta.value }, '', '#explorar/' + d.id);
   }
   function filtra() {

@@ -16,7 +16,7 @@ export const archivo = [...fichas, ...sucesos];
 export const escenasArchivo = temas.flatMap((t, i) => t.escenas.map((e, n) => ({
   id: 'escena-' + t.id + '-' + (n + 1), tipo: 'escena', nombre: e.titulo, en: e.titulo,
   resumen: 'Volumen ' + NUMEROS[i] + ' · ' + t.titulo, fecha: 'Volumen ' + NUMEROS[i] + ' · ' + (n + 1) + ' de ' + t.escenas.length,
-  ilustracion: e.ilustracion, texto: e.texto, fuentes: e.fuentes, canon: e.canon, ver: [lecturas[t.id][n]], origen: { tema: i, escena: n },
+  ilustracion: e.ilustracion, texto: e.texto, mas: e.mas, fuentes: e.fuentes, canon: e.canon, ver: [lecturas[t.id][n]], origen: { tema: i, escena: n },
 })));
 const porId = new Map([...archivo, ...escenasArchivo].map(f => [f.id, f]));
 const itinerario = historia.flatMap(([, ids]) => ids);
@@ -28,7 +28,8 @@ const CLASE = { oficial: 'oficial', wikipedia: 'enciclopedia', enciclopedia: 'en
 export const prosa = texto => partes(texto).map(p => (p.id ? `<a class="termino" href="#archivo/${p.id}" data-ficha="${p.id}">${p.texto}</a>` : p.texto)).join('');
 
 // Las fichas y las épocas comparten los mismos párrafos y enlaces.
-export const relato = f => `<p class="apertura">${prosa(f.texto)}</p>` +
+export const relato = f => `<p class="apertura">${prosa(f.texto)}</p>` + pasajes(f);
+export const pasajes = f =>
   (f.mas ?? []).map(([titulo, ...parrafos]) => `<section class="pasaje">
     <h3 tabindex="-1">${titulo}</h3>${parrafos.map(p => `<p>${prosa(p)}</p>`).join('')}
   </section>`).join('');

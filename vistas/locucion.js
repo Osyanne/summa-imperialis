@@ -4,11 +4,13 @@ import { partes } from '../logica.js';
  * La explicación de una predicción solo se añade después de elegir una respuesta. */
 export function guion(escena, respondida = false, soloRespuesta = false) {
   const { titulo, texto, adivina } = escena;
-  const bloques = soloRespuesta ? [] : [titulo + (/[.?!]$/.test(titulo) ? '' : '.'), texto];
+  const encabezado = t => /[.?!]$/.test(t) ? t : t + '.';
+  const bloques = soloRespuesta ? [] : [encabezado(titulo), texto];
   if (adivina) {
     if (!soloRespuesta) bloques.push(adivina.pregunta);
     if (respondida) bloques.push(adivina.cuenta);
   }
+  if (!adivina || respondida) for (const [nombre, ...parrafos] of escena.mas ?? []) bloques.push(encabezado(nombre), ...parrafos);
   return bloques.flatMap(b => {
     const frase = partes(b).map(p => p.texto).join('')
       .replaceAll('40.000', 'cuarenta mil').replaceAll('Isstvan III', 'Isstvan tres')

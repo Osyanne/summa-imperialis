@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 
 const raiz = new URL('../', import.meta.url);
 const inicio = new Set(['index.html', 'estilos.css', 'app.js', 'logica.js', 'umbral.webmanifest']);
-const recurso = /^(?:(?:contenido|escena|vistas)\/[a-z0-9-]+\.js|recursos\/(?:arte\/galaxia|texturas\/[a-z0-9-]+)\.jpg|recursos\/sonido\/[a-z0-9-]+\.mp3|recursos\/three\/three\.(?:core|module.min)\.js|recursos\/tipografia\/grenze-gotisch\.woff2|recursos\/iconos\/summa-(?:192|512)\.png)$/;
+const recurso = /^(?:(?:contenido|escena|vistas)\/[a-z0-9-]+\.js|recursos\/(?:arte\/galaxia|texturas\/[a-z0-9-]+)\.jpg|recursos\/sonido\/[a-z0-9-]+\.mp3|recursos\/three\/three\.(?:core|module.min)\.js|recursos\/tipografia\/grenze-gotisch\.woff2|recursos\/iconos\/(?:summa-(?:192|512)|aquila)\.png)$/;
 export const publico = ruta => inicio.has(ruta) || recurso.test(ruta);
 
 // El servidor local y la aplicación instalada usan el mismo inventario.

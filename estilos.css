@@ -595,7 +595,7 @@ body:not(.sin-3d)[data-modo="dentro"] .lamina.grande {
 }
 [data-modo="explorar"] .ruta { display: none; }
 [data-modo="explorar"] .panel {
-  display: grid; height: 100%; width: 100%; max-width: none; grid-template-columns: clamp(19rem, 28vw, 26rem) minmax(0,1fr);
+  display: grid; height: 100%; width: 100%; max-width: none; grid-template-columns: clamp(19rem, 30vw, 28rem) minmax(0,1fr); grid-template-rows: minmax(0,1fr);
   padding: 6rem var(--margen) 1.5rem; gap: 1.75rem; pointer-events: auto; text-align: left;
 }
 [data-modo="explorar"] .carta {
@@ -684,11 +684,11 @@ option { color: var(--hueso); background: #191311; }
 }
 @media (max-width: 49rem) and (min-height: 30rem), (max-aspect-ratio: 1) {
   [data-modo="explorar"] .panel {
-    grid-template-columns: 100%; grid-template-rows: minmax(0,1fr) minmax(0,auto);
+    grid-template-columns: 100%; grid-template-rows: minmax(0, 54fr) minmax(0, 46fr);
     gap: .5rem; padding: max(7.25rem, calc(env(safe-area-inset-top) + 6.55rem)) 0 max(.45rem, env(safe-area-inset-bottom));
   }
   [data-modo="explorar"] .carta { grid-row: 1; grid-column: 1; }
-  .travesia { grid-row: 2; max-height: 46dvh; width: min(100%, 35rem); padding: .28rem var(--margen); justify-self: center; }
+  .travesia { grid-row: 2; align-self: stretch; height: 100%; max-height: 100%; width: min(100%, 35rem); padding: .28rem var(--margen); justify-self: center; }
   .itinerario label, .destino .orden { display: none; }
   .destino .grabado { display: block; float: right; width: clamp(4.1rem, 21vw, 6rem); height: auto; aspect-ratio: 1; mask-image: none; margin: .2rem 0 .2rem .65rem; }
   .grabado .ampliar { inset: auto .2rem .2rem auto; width: 1.55rem; height: 1.55rem; }
@@ -790,7 +790,7 @@ option { color: var(--hueso); background: #191311; }
 .movil:is([data-modo="temas"],[data-modo="archivo"],[data-modo="historiador"],[data-modo="repaso"]) main { padding-top: calc(var(--techo) + .4rem); bottom: var(--pie); }
 .movil:not([data-modo="mapa"])::before { height: calc(var(--techo) + .65rem); }
 .movil[data-modo="explorar"] main { bottom: var(--pie); }
-.movil[data-modo="explorar"] .travesia { max-height: min(43dvh,100%); }
+.movil[data-modo="explorar"] .travesia { max-height: 100%; }
 .movil[data-modo="mapa"]::after { content: none; }
 .movil.sin-3d[data-modo="mapa"] main {
   inset: 0 0 var(--pie); display: block; padding: 0; background: var(--carbon);
@@ -1027,4 +1027,163 @@ option { color: var(--hueso); background: #191311; }
   .despachos label { display: block; }
   .informe { font-size: 1rem; line-height: 1.55; }
   .encargo header { padding-top: 6.45rem; }
+}
+
+/* Apertura del archivo. Se retira por completo al entrar. */
+[data-modo="carga"], [data-modo="carga"] .carga { background: #000; }
+[data-modo="carga"] .cabecera, [data-modo="carga"] .menu { visibility: hidden; }
+.umbral-archivo {
+  position: fixed; inset: 0; z-index: 20; background: #000; display: grid; place-items: center; isolation: isolate;
+  animation: disipa .56s 3.54s both;
+}
+.umbral-archivo canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sello-archivo { width: min(80vw, 68vh, 34rem); text-align: center; position: relative; }
+.sello-archivo::before {
+  content: ""; position: absolute; inset: -35%; z-index: -1;
+  background: radial-gradient(ellipse, #ba5a161f, transparent 64%); animation: abre-sello 2.5s both;
+}
+.sello-archivo img { display: block; width: 97%; margin: auto; animation: abre-sello 2.55s both; filter: drop-shadow(0 0 1.4rem #d8862236); }
+.sello-archivo strong { display: block; color: #ffe1a5; font: 600 clamp(2rem, min(9vw,8vh),4rem)/1 var(--rotulos); margin: .22em 0; animation: abre-sello 1.25s 1.17s both; }
+.sello-archivo small { font: clamp(.61rem,2.3vw,.86rem) Georgia, serif; color: #d4a768; text-transform: uppercase; letter-spacing: .32em; animation: abre-sello 1.2s 1.65s both; }
+.umbral-archivo button { position: absolute; bottom: max(1rem, env(safe-area-inset-bottom)); padding: .9rem; color: #e1c392; background: transparent; border: none; font: 1.12rem var(--rotulos); cursor: pointer; }
+.omitir { right: var(--margen); }
+.oir-entrada { left: var(--margen); }
+@keyframes abre-sello { 0% { opacity: 0; } 56% { opacity: .52; } 100% { opacity: 1; } }
+@keyframes disipa { to { opacity: 0; } }
+
+/* Portada de lectura y acceso a la carta. */
+.sin-3d[data-modo="mapa"] .ruta, [data-modo="reliquias"] .ruta { display: none; }
+.sin-3d[data-modo="mapa"]::after { content: none; }
+.sin-3d[data-modo="mapa"] main {
+  inset: 0 0 var(--pie, 0px); display: block; padding: 0; overflow: auto; pointer-events: auto;
+  background: radial-gradient(ellipse at 72% 10%, #2b1812 0%, transparent 60%), var(--carbon);
+}
+.sin-3d[data-modo="mapa"] .panel { width: 100%; max-width: 88rem; min-height: 100%; pointer-events: auto; margin: auto; text-align: left; }
+.portal-carta { display: flex; position: relative; align-items: flex-end; overflow: hidden; isolation: isolate; background: #0c0910; text-decoration: none; }
+.portal-carta::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg,#100a09 0%,#130b0966 33%,transparent 80%); }
+.mini-carta { position: absolute; z-index: -2; width: 105%; aspect-ratio: 1; left: 50%; top: 46%; transform: translate(-50%,-50%); background: url(recursos/arte/galaxia.jpg) center/cover; }
+.mini-carta canvas { width: 100%; height: 100%; display: block; }
+.mini-carta i { position: absolute; transform: translate(-50%, -50%); width: .4rem; height: .4rem; background: #ffe1aa; border-radius: 50%; box-shadow: 0 0 .6rem #ff9327; }
+.mini-carta .aqui::before { content:""; position: absolute; inset: -.47rem; border: 1px solid #ffe1aa; transform: rotate(45deg); }
+.leyenda-carta { display: grid; gap: .3rem; padding: 1.1rem var(--margen); text-shadow: 0 1px 5px #050304, 0 1px 12px black; }
+.leyenda-carta small, .region { text-transform: uppercase; letter-spacing: .14em; font: .72rem/1.45 Georgia,serif; color: #efbf78; }
+.leyenda-carta strong { font: 600 clamp(2.1rem, 4.3vw, 4.3rem)/1 var(--rotulos); color: #fff0d2; }
+.leyenda-carta span { font-size: .96rem; color: #e3c799; }
+.leyenda-carta b { color: #ffb762; }
+.portal-carta:hover strong { color: #ffcd7d; }
+.ver-reliquia { margin: .68rem auto; display: inline-block; }
+.sin-3d[data-modo="mapa"] .siguiente { flex: none; padding-block: clamp(6.2rem, 15dvh, 10rem) 1.1rem; border-top: 1px solid #5a3822; }
+.sin-3d[data-modo="mapa"] .siguiente::after { background: linear-gradient(transparent,#0b0806a8 38%,#0b0908 93%); }
+.sin-3d[data-modo="mapa"] .siguiente h2 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.05; margin: .42rem 0; }
+.sin-3d[data-modo="mapa"] .siguiente .acciones { margin-top: .85rem; }
+.movil .portal-carta { min-height: clamp(15rem, 37dvh, 22rem); }
+.movil .mini-carta { width: min(112%,39rem); top: 44%; }
+.movil .leyenda-carta strong { font-size: clamp(2rem,9vw,2.6rem); }
+.movil .siguiente .orden { font-size: 1.1rem; }
+@media (min-width: 49rem), (max-height: 32rem) and (orientation: landscape) {
+  .sin-3d[data-modo="mapa"] .panel {
+    display: grid; grid-template-columns: 1.22fr minmax(20rem,1fr); grid-template-rows: auto 1fr; align-items: start;
+    padding: 6rem var(--margen) 1.5rem; gap: 0 2.4vw;
+  }
+  .sin-3d[data-modo="mapa"] .portal-carta { position: sticky; top: 6rem; grid-row: 1 / 3; height: calc(100dvh - 8.5rem - var(--pie, 0px)); border: 1px solid #54381e; border-radius: 3px; }
+  .sin-3d[data-modo="mapa"] .siguiente { padding-inline: 1.35rem; }
+  .sin-3d[data-modo="mapa"] .atajos { padding: .25rem 0; align-self: start; }
+  .sin-3d[data-modo="mapa"] .atajo { padding-block: .75rem; }
+  .sin-3d[data-modo="mapa"] .mini-carta { width: min(117%, 80dvh); }
+}
+@media (min-width: 49rem) and (max-width: 71rem) {
+  .sin-3d:not(.movil)[data-modo="mapa"] .brujula { display: none; }
+}
+@media (max-height: 32rem) and (orientation: landscape) {
+  .sin-3d[data-modo="mapa"] .panel { padding-top: 4rem; grid-template-columns: 1fr 1.1fr; }
+  .sin-3d[data-modo="mapa"] .portal-carta { top: 4rem; height: calc(100dvh - 5rem - var(--pie, 0px)); min-height: 10rem; }
+  .leyenda-carta { padding: .8rem; }
+  .leyenda-carta small { display: none; }
+  .movil .leyenda-carta strong { font-size: 1.75rem; }
+}
+@media (max-width: 48rem) and (min-height: 32.01rem) {
+  .sin-3d[data-modo="mapa"] .panel { display: flex; flex-direction: column; }
+  .portal-carta { min-height: 16rem; }
+}
+@media (max-width: 25rem) {
+  .sin-3d[data-modo="mapa"] .siguiente { padding-top: 5rem; }
+  .leyenda-carta span { font-size: .88rem; }
+}
+/* Informes y colecciones. */
+.cuerpo .pasaje h3, .informe-carta h3 { color: #edbd7b; font: 600 1.48rem/1.14 var(--rotulos); margin: 1.15rem 0 .48rem; }
+.cuerpo .pasaje p { text-wrap: pretty; }
+.region { display: block; margin-bottom: .45rem; }
+.informe-carta { font-size: 1rem; line-height: 1.55; color: #ddcfb7; text-wrap: pretty; }
+.informe-carta p + p { margin-top: .76rem; }
+.otro-rumbo { text-align: left; margin: 1rem 0 .2rem; width: 100%; padding: .76rem .92rem; font: 500 1.16rem/1.22 var(--rotulos); color: #ffd696; background: #4524126b; border: 1px solid #81552d; cursor: pointer; }
+.travesia { overscroll-behavior: contain; }
+.travesia .cambio { background-color:#100d10; position: sticky; top: 0; z-index: 1; }
+.movil[data-modo="explorar"] .carta { padding-bottom: 0; }
+.travesia .referencias { align-items: center; margin: .5rem 0; }
+.travesia .referencias .enlace { margin: 0; }
+.pueblo { border-bottom: 1px solid #5d4029; scroll-margin-top: 6.6rem; }
+.pueblo summary { padding: .68rem 0; cursor: pointer; display: flex; align-items: center; gap: 1rem; list-style: none; }
+.pueblo summary::-webkit-details-marker { display: none; }
+.pueblo summary::after { content: '+'; color: var(--laton); font: 1.85rem var(--rotulos); margin-left: auto; }
+.pueblo[open] summary::after { content: '−'; }
+.pueblo summary:hover strong, .pueblo[open] strong { color: #ffcb82; }
+.pueblo summary .lamina { flex: none; width: 4rem; height: 4rem; border-radius: 50%; border: 1px solid #925d32; position: relative; }
+.pueblo summary strong { display: block; font: 600 1.56rem/1.15 var(--rotulos); }
+.pueblo summary small { display: block; font: .94rem/1.34 Georgia,serif; color: #cdbca7; margin-top: .18rem; }
+.pueblo[open] { padding-bottom: 1.42rem; }
+.pueblo h3 { font-size: 1.32rem; margin: .84rem 0 .52rem; }
+.pueblo .ruta-legiones { display: inline-flex; align-items: center; margin: .8rem 0 0; min-height: 2.6rem; padding: 0; }
+@media (max-width: 44rem) {
+  .pueblo summary { gap: .72rem; }
+  .pueblo summary .lamina { width: 3rem; height: 3rem; }
+  .pueblo summary strong { font-size: 1.28rem; }
+  .pueblo summary small { font-size: .88rem; }
+  .colecciones { gap: .12rem; }
+  .colecciones a { font-size: 1.04rem; padding: .4rem .48rem; min-height: 2.4rem; }
+}
+/* Una sola reliquia entre los numerales del antiguo anillo. */
+[data-modo="reliquias"] main {
+  inset: 0 0 var(--pie, 0px); overflow: auto; display: flex; pointer-events: auto;
+  background: radial-gradient(ellipse at 30% 46%,#2b1910,transparent 55%),var(--carbon);
+  padding: var(--techo, 6.2rem) var(--margen) 1.5rem;
+}
+[data-modo="reliquias"] .panel {
+  max-width: 72rem; width: 100%; margin: auto; display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 3vw; pointer-events: auto;
+}
+.expositor { min-width: 0; }
+.rueda {
+  position: relative; margin: 0 auto; width: min(100%, 69dvh, 37rem); aspect-ratio: 1;
+  border-radius: 50%; background: radial-gradient(circle, #50281975, #0f0907 56%, #362214 56.4%, #130b08 57%, #28150a 71%, #100c09 71.5%);
+  border: 1px solid #785031; box-shadow: inset 0 0 1rem #050202, 0 1rem 2rem #07030285;
+}
+.rueda::before { content: ""; position: absolute; inset: 6.5%; border-radius: 50%; border: 1px solid #744825; }
+.rueda::after { content: ""; position: absolute; inset: 11%; pointer-events: none; border: 3px dotted #6a421b; border-radius: 50%; }
+.objeto { position: absolute; inset: 13%; }
+.objeto canvas, .objeto .sustituto { cursor: grab; width: 100%; height: 100%; border-radius: 50%; touch-action: none; display: block; }
+.objeto canvas:active { cursor: grabbing; }
+.objeto .sustituto { cursor: default; object-fit: cover; }
+.rueda button, .avance-pieza button {
+  color: #eac38b; border: 1px solid #764820; background: #1c1009; width: 2.8rem; height: 2.8rem; border-radius: 50%; padding: 0; cursor: pointer;
+}
+.rueda button { position: absolute; transform: translate(-50%, -50%); font: 1rem Georgia,serif; z-index: 1; }
+.rueda button[aria-pressed="true"], .rueda button:hover, .avance-pieza button:hover {
+  background: radial-gradient(#9c4218,#561b09); color: #ffe7a8; border-color: #ffbc60; box-shadow: 0 0 1rem #dc691874;
+}
+.pista-giro { text-align: center; color: #c3b39b; font-size: .88rem; margin-top: 1.32rem; }
+.cartela { text-align: left; max-width: 35rem; margin: auto; }
+.avance-pieza { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; color: #e8bf80; }
+.avance-pieza p { font: .81rem Georgia,serif; letter-spacing: .16em; text-transform: uppercase; }
+.avance-pieza button { font: 1.8rem/1 Georgia,serif; }
+.cartela article { text-wrap: pretty; }
+.cartela h2 { margin: .55rem 0 .95rem; font: 600 clamp(2.2rem,5.2vw,3.65rem)/1 var(--rotulos); }
+.cartela .acciones { justify-content: flex-start; margin: 1.1rem 0 .7rem; gap: 1.5rem; }
+.cartela small { color: #baa78d; font-size: .82rem; }
+@media (max-width: 51rem) and (orientation: portrait), (max-width: 38rem) {
+  [data-modo="reliquias"] .panel { display: block; }
+  .rueda { width: min(92%, 42dvh, 26rem); margin: .85rem auto; }
+  .rueda button { width: 2.56rem; height: 2.56rem; font-size: .86rem; }
+  .pista-giro { margin: 1.22rem 0 .8rem; font-size: .83rem; }
+  .cartela { font-size: 1rem; }
+  .cartela h2 { margin: .42rem 0 .57rem; }
+  .avance-pieza { margin-bottom: .92rem; }
 }

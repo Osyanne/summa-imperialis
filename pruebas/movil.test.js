@@ -60,7 +60,7 @@ test('el instalador incluye los iconos, las escenas, el atlas y todo el audio, s
     assert.ok(rutas.includes(ruta));
     assert.ok(sw.includes(ruta));
   }
-  assert.equal(rutas.filter(r => r.endsWith('.mp3')).length, 65);
+  assert.equal(rutas.filter(r => r.endsWith('.mp3')).length, 66);
   assert.deepEqual(rutas.filter(r => r.startsWith('recursos/arte/')), ['recursos/arte/galaxia.jpg']);
   assert.ok(rutas.includes('vistas/arte.js') && rutas.includes('vistas/android.js'));
   assert.equal(sw.includes('assets.warhammer-community.com'), false);

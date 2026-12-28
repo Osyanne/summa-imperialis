@@ -2,7 +2,9 @@
 
 [Abrir Summa Imperialis](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/) · [Descargar el APK](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) · [Explorar las Legiones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo/legiones) · [Recorrer las épocas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#epocas)
 
-Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.000. Es un proyecto de aficionados, sin afiliación oficial. Los doce volúmenes reúnen 70 escenas, 60 preguntas y un archivo de 94 entradas, con 16 paradas en la línea temporal.
+Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.000. Es un proyecto de aficionados, sin afiliación oficial. Los doce volúmenes reúnen 70 escenas, 60 preguntas y un archivo de 105 entradas, con 16 paradas en la línea temporal.
+
+[Explorar la galaxia](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#explorar) · [Abrir la vitrina de reliquias](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#reliquias) · [Consultar pueblos y facciones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo)
 
 ## Tu expediente de historiador imperial
 
@@ -20,11 +22,13 @@ cd summa-imperialis
 npm start
 ```
 
-Abre [el mapa](http://127.0.0.1:8000/) o entra directamente en [Volúmenes](http://127.0.0.1:8000/#temas). Para detener el servidor usa Ctrl+C.
+Abre [el inicio](http://127.0.0.1:8000/) o entra directamente en [Volúmenes](http://127.0.0.1:8000/#temas). Para detener el servidor usa Ctrl+C.
 
 La aplicación usa módulos ES y funciona con un servidor HTTP local. Las fuentes tipográficas, Three.js, la carta galáctica, las texturas y las pistas ambientales están en `recursos/`. Algunas voces del navegador requieren conexión a internet.
 
 ## Arte y procedencia
+
+El águila bicéfala es un dibujo vectorial propio en oro y granate inspirado en el [Aquila imperial](https://www.warhammer-community.com/en-gb/articles/5vY4JAPw/top-5-eagles/). Para regenerar el icono y el águila de la apertura desde `herramientas/icono.svg` usa `python herramientas/iconos.py` con Chrome y Playwright.
 
 Las escenas, los temas, las fichas y la carta de navegación muestran imágenes directamente desde [Warhammer Community](https://www.warhammer-community.com/). Toca una ilustración en la lectura, el mapa o una ficha para abrirla completa. Toca de nuevo para acercar un detalle y arrastra con el dedo para recorrerlo. El pie identifica lo que se ve y enlaza al artículo de origen. Algunas imágenes muestran la facción, el lugar o la época de la lectura.
 
@@ -34,7 +38,7 @@ Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo s
 
 ### Aplicación instalada
 
-Si usabas Umbral, instala el APK 1.1 sobre la aplicación anterior para cambiar el nombre y el icono en Android. Conserva tus datos y evita desinstalarla. La dirección web y el identificador del paquete siguen siendo los mismos para mantener el progreso y las actualizaciones.
+Instala el APK 1.2 sobre la aplicación anterior para actualizar el icono de Android. Conserva tus datos y evita desinstalarla. La dirección web y el identificador del paquete siguen siendo los mismos para mantener el progreso y las actualizaciones.
 
 [Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Summa Imperialis sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
 
@@ -52,19 +56,21 @@ Abre [Summa Imperialis en Android](https://umbral-archivo-40k.trustworthykoala33
 2. Abre Summa Imperialis y toca **Guardar sin conexión**. Mantén la aplicación abierta hasta que diga **Listo para usar sin conexión**. La descarga opcional ocupa unos 25 MB e incluye las grabaciones existentes. Las ilustraciones oficiales, los enlaces a las fuentes y las voces de navegador en línea necesitan conexión.
 3. Usa **Continuar** para retomar tu escena o pregunta. **Un minuto de lore** propone una lectura y una pregunta entre 60. Puedes terminar tras una o seguir con otra. **Repaso breve** aparece cuando hay tarjetas pendientes y permite revisar hasta tres.
 
-El móvil abre la vista ligera por defecto. **Carta de navegación** funciona en ella. Desde **Inicio**, entra en **Anillo 3D** para girar entre temas con el dedo o las flechas. En **Volúmenes** puedes ver la introducción si permites las animaciones. En escritorio puedes probar [la portada de celular](http://127.0.0.1:8000/?movil).
+Al iniciar una sesión aparece el águila entre cenizas doradas. En **Sonido** puedes desactivar la apertura o solo su mecanismo. También puedes omitirla, repetirla desde **Volúmenes** o abrir un enlace directo. Si el navegador bloquea el audio, pulsa **Activar sonido**. La preferencia de movimiento reducido omite la apertura.
 
-El anillo apunta a 30 fotogramas por segundo en móvil. **Equilibrado** conserva el resplandor. **Ahorro** baja la resolución y apaga el resplandor. **Alto** añade sombras y suavizado de bordes. La preferencia se guarda en `umbral.graficos`. Si el giro se ralentiza, la calidad puede disminuir durante esa visita. La reliquia se prepara al abrir el arco. El dibujo se pausa al leer, consultar el archivo, repasar, explorar la carta o cambiar de pestaña.
+El inicio muestra la carta galáctica y recuerda tu último destino. La **Vitrina de reliquias** carga WebGL bajo demanda. Muestra una sola pieza, reduce la resolución durante el giro en pantallas de alta densidad y recupera la nitidez al soltarla. El dibujo se detiene en reposo. Si WebGL falla, se puede seguir consultando la colección en vista ilustrada.
 
 Las respuestas breves viven en `umbral.minutos` dentro del progreso local y se guardan aparte de las notas, las tarjetas y los marcadores del curso. El progreso no se sincroniza entre la PC y el celular. **Quitar descarga** conserva el avance. Borrar los datos del sitio elimina tanto la copia como el progreso. Guarda la copia solo en un perfil de confianza.
 
 ## Recorrido
 
-- En el **mapa**, arrastra el anillo, pulsa un número romano o usa ← y →. Abre el arco seleccionado para entrar en el cuadro. Puedes girar la reliquia con el ratón o el dedo.
-- [Carta de navegación](http://127.0.0.1:8000/#explorar) abre una carta ilustrativa con doce destinos. También puedes tocar el núcleo luminoso del mapa 3D. La posición de los pueblos es simbólica. Selecciona un punto, recorre una de las tres rutas con ← y → o elige un nombre de la lista. Arrastra para desplazarte y usa la rueda, dos dedos o las teclas + y − para ampliar y alejar. Pulsa el porcentaje o 0 para volver a la vista completa.
+- En la [vitrina](http://127.0.0.1:8000/#reliquias) toca un número romano para descubrir el dato exclusivo de cada pieza. Arrastra la reliquia para girarla o usa las flechas del teclado con el foco en el objeto. Cada pieza simbólica enlaza su fuente y el volumen correspondiente.
+- [Carta de navegación](http://127.0.0.1:8000/#explorar) abre una carta ilustrativa con doce destinos. Cada informe incluye dos párrafos de contexto, fuentes y una sugerencia para seguir el viaje. La posición de los pueblos es simbólica. Selecciona un punto, recorre una de las tres rutas con ← y → o elige un nombre de la lista. Arrastra para desplazarte y usa la rueda, dos dedos o las teclas + y − para ampliar y alejar. Pulsa el porcentaje o 0 para volver a la vista completa.
 - Cada destino enlaza con una escena y una ficha. Puedes compartir el enlace del lugar, por ejemplo [Cadia](http://127.0.0.1:8000/#explorar/cadia). La consulta conserva el marcador del curso. **Volver a la galaxia** y Escape recuperan el destino, la ruta y el aumento durante la visita.
+- Cada una de las 70 escenas incluye dos párrafos nuevos. En las escenas con una predicción se muestran al responder. Las lecturas de un minuto conservan el formato corto.
+- El **Archivo imperial** agrupa facciones, aliados y figuras por pueblo. La búsqueda abarca todas las colecciones y las ampliaciones de las escenas.
 - **Profundizar** abre una lectura de texto sobre la escena. Si hay una predicción, el enlace aparece al resolverla. El archivo permite buscar en las fichas y las 70 escenas, consultar [las 18 Legiones](http://127.0.0.1:8000/#archivo/legiones) o seguir las 20 paradas de [Historia imperial](http://127.0.0.1:8000/#archivo/historia).
-- **Volúmenes** muestra los doce cuadros, los marcadores de lectura y el último resultado. En equipos sin WebGL se activa la [vista ligera](http://127.0.0.1:8000/?ligero). Puedes elegirla también al pie del índice.
+- **Volúmenes** muestra los doce cuadros, los marcadores de lectura y el último resultado. Al pie del índice se accede al mapa, la vitrina y la apertura.
 - En los cuadros, ← y → cambian de escena. Escape cierra una ficha o sale del cuadro. Los nombres subrayados abren el **Archivo** y el botón **Fuentes** muestra las referencias.
 - **Legiones** reúne las historias de los 18 linajes conocidos. En cada ficha, los botones Origen, Legión, Herejía y Después saltan al pasaje correspondiente. Si abres una referencia, Anterior te devuelve al mismo párrafo.
 - **Épocas** recorre 16 momentos desde la Guerra en el Cielo. Toca el contador para elegir uno por nombre o usa las flechas. En escritorio, Seguir leyendo desplaza el texto sin mover la galaxia. En el celular, desliza la página.
@@ -79,7 +85,7 @@ Pulsa el altavoz junto a **Summa Imperialis** para activar el ambiente, ajustar 
 
 **El Escriba** es la voz original de Summa Imperialis, creada con Sound. Abre **Sonido** desde el mapa para escuchar una muestra o entra en [la primera escena](http://127.0.0.1:8000/#galaxia-en-guerra/1). El selector de voz respeta una elección de navegador que hayas guardado anteriormente.
 
-La edición local incluye 30 lecturas completas, 24 fragmentos y 8 intervenciones tras responder una predicción. Las 16 escenas restantes conservan el texto. El botón **Escuchar fragmento** indica que la grabación es abreviada. Hay pequeñas variaciones de pronunciación entre grabaciones. Al responder, se escucha la explicación disponible sin repetir el principio. Puedes pausar, reanudar, arrastrar la barra de tiempo o cambiar la velocidad. **Narrar al cambiar de escena** inicia la lectura al avanzar. Al salir de la escena se cancela la narración.
+La edición local conserva las grabaciones originales de 30 relatos iniciales, 24 fragmentos y 8 intervenciones tras responder una predicción. Para escuchar los párrafos ampliados, elige una voz en español del navegador. Las 16 escenas restantes conservan el texto. El botón **Escuchar fragmento** indica que la grabación es abreviada. Hay pequeñas variaciones de pronunciación entre grabaciones. Al responder, se escucha la explicación disponible sin repetir el principio. Puedes pausar, reanudar, arrastrar la barra de tiempo o cambiar la velocidad. **Narrar al cambiar de escena** inicia la lectura al avanzar. Al salir de la escena se cancela la narración.
 
 El selector conserva las voces en español del navegador. Las marcadas **En línea** envían el texto al servicio de voz del navegador. Las grabaciones de El Escriba se sirven desde el proyecto y funcionan sin voces instaladas. La vista ligera también incluye el lector.
 
@@ -103,9 +109,11 @@ Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipograf
 | Editar los temas I a III o el orden del recorrido | `contenido/temas.js` |
 | Editar los temas IV a VI, VII a IX y X a XII con sus fichas y fuentes | `contenido/imperio.js`, `ejercitos.js`, `fronteras.js` |
 | Editar la cronología y los colores de la galaxia | `contenido/sucesos.js`, `escena/aspectos.js` |
-| Editar los destinos, las rutas y la proyección de la carta | `contenido/atlas.js`, `escena/carta.js`, `vistas/explorar.js` y `vistas/camara.js` |
+| Editar las ampliaciones, los pueblos y los datos de cada pieza | `contenido/ampliaciones.js`, `contenido/pueblos.js`, `contenido/reliquias.js` |
+| Editar los destinos, las rutas y la proyección de la carta | `contenido/atlas.js`, `contenido/territorios.js`, `escena/carta.js`, `vistas/explorar.js` y `vistas/camara.js` |
 | Ajustar el lector, las voces y el ambiente | `vistas/cronista.js`, `vistas/locucion.js`, `vistas/sonido.js`, `vistas/ambiente.js` y `recursos/sonido/` |
 | Ajustar una ilustración, su encuadre o sus créditos | `contenido/portadas.js`, `contenido/fuentes.js` y `vistas/arte.js` |
+| Ajustar la apertura y la vitrina | `vistas/entrada.js`, `vistas/reliquias.js`, `escena/vitrina.js` |
 | Ajustar los modelos 3D | `escena/objetos.js`, `escena/reliquias-*.js` y `escena/taller.js` |
 
 La primera opción de cada pregunta es la correcta. La vista baraja las opciones al mostrarlas. Los enlaces internos tienen la forma `[[id-de-ficha|texto visible]]`. Conserva los identificadores al editar para mantener los marcadores, los enlaces y el repaso.
@@ -119,7 +127,7 @@ Cada pista de las escenas usa el nombre `cronista-TEMA-ESCENA.mp3` con números 
 - `npm run test:apk` verifica los archivos del APK y simula su uso sin internet en Chrome. Prueba el informe de Cadia, la grabación, la firma, el ascenso y la conservación del progreso.
 
 - `npm test` ejecuta las pruebas de lógica y contenido con Node.js.
-- `npm run test:anillo` requiere Chrome con WebGL, Python y Playwright. Prueba un gesto táctil y una vuelta completa, los perfiles gráficos y la pausa al leer. Las mediciones corresponden al equipo que ejecuta Chrome con pantalla móvil emulada.
+- `npm run test:anillo` requiere Chrome con WebGL, Python y Playwright. Comprueba la apertura, la nitidez al soltar la pieza, las doce reliquias y el reposo. También prueba el anillo anterior con `?anillo`, disponible para comparar el rendimiento. Las mediciones corresponden al equipo que ejecuta Chrome con pantalla móvil emulada.
 - `npm run test:navegador` emula un celular táctil. Comprueba las miniaturas, el zoom, la vuelta a la ficha y el fallo de una imagen con respuestas simuladas del servidor de arte. Después guarda la copia, cierra la pestaña y la vuelve a abrir con la red desactivada. Comprueba el mapa, la búsqueda dentro de una pista, el marcador y los dos recorridos breves.
 - `npm run test:navegador` usa Python, Playwright y Google Chrome. Instala el módulo con `python -m pip install playwright` si hace falta. La prueba inicia su propio servidor en un puerto libre, recorre la carta, decodifica los MP3 y simula el motor de voz para comprobar la cola de lectura sin conexión. Con otro perfil temporal recorre los doce temas en vista ligera y simula el día siguiente para comprobar el repaso.
-- Para revisar la escena 3D, entra en el mapa, prueba el salto de la entrada y comprueba un arco, un cambio de escena y la vuelta desde el índice en formatos horizontal y vertical.
+- Para revisar el 3D, abre la vitrina, cambia de pieza, gírala, entra en su volumen y regresa. Prueba tanto en horizontal como en vertical.

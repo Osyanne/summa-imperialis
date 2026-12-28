@@ -28,9 +28,9 @@ export function indice({ panel, progreso, escena, movil }) {
     <div><p>${terminados} de ${temas.length} terminados</p><div class="avance" aria-hidden="true">${temas.map(t => `<i${t.id in progreso.temas ? ' class="hecho"' : ''}></i>`).join('')}</div></div></header>
     ${credencial(progreso)}
     <ol class="tomos">${temas.map(entrada).join('')}</ol>
-    <div class="acciones"><a href="#" class="boton discreto">Volver al mapa</a>
-      ${escena ? '<a class="enlace" href="?ligero#temas">Usar vista sin 3D</a>' : '<a class="enlace" href="?3d">Probar el mapa 3D</a>'}
-      ${movil && !calma ? '<a class="enlace" href="?3d&entrada">Ver introducción 3D</a>' : ''}
+    <div class="acciones"><a href="#explorar" class="boton discreto">Mapa galáctico</a>
+      <a href="#reliquias" class="enlace">Vitrina de reliquias 3D</a>
+      ${!calma ? '<a class="enlace" href="?entrada">Repetir apertura</a>' : ''}
       ${movil ? '' : '<a class="enlace" href="?movil">Vista de celular</a><a class="enlace" href="#minuto">Un minuto de lore</a>'}
     </div>${botonDescarga}`;
   return { salir: cargaAlVer(panel) };
@@ -68,9 +68,10 @@ export function altar({ panel, escena, progreso, movil }, { i }) {
   panel.style.setProperty('--espera', calma || !escena || movil ? '0ms' : '1100ms');
   panel.innerHTML = `<p class="orden">Volumen ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
     <p class="credito">${escenas.length} escenas y ${preguntas.length} preguntas</p>
-    <div class="acciones">${l ? continuar(l) : `<a class="boton" href="#${id}/1">${id in progreso.temas ? 'Volver a leerlo' : 'Entrar en el cuadro'}</a>`}<a class="boton discreto" href="#">Volver al mapa</a></div>
+    <div class="acciones">${l ? continuar(l) : `<a class="boton" href="#${id}/1">${id in progreso.temas ? 'Volver a leerlo' : 'Entrar en el cuadro'}</a>`}<a class="boton discreto" href="#">Volver al inicio</a></div>
     ${l || nota ? `<div class="otras">${l ? `<a class="enlace" data-reinicia href="#${id}/1">Empezar de nuevo</a>` : ''}
       ${nota ? `<a class="enlace" href="#${id}/resultado">Ver resultado · ${nota.aciertos} de ${preguntas.length}</a>` : ''}</div>` : ''}
+    <a class="enlace ver-reliquia" href="#reliquias/${id}">Ver reliquia del volumen →</a>
     ${escena ? lamina(portada, 'muestra') : ''}${credito(portada)}`;
 }
 

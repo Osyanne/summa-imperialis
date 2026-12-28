@@ -9,6 +9,7 @@ function preferencias(almacen) {
   let p;
   try { p = JSON.parse(almacen?.getItem(CLAVE) ?? '{}'); } catch { /* Se usan los valores iniciales. */ }
   return {
+    entrada: p?.entrada !== false, mecanismo: p?.mecanismo !== false,
     activo: p?.activo === true, automatica: p?.automatica === true,
     volumen: Number.isInteger(p?.volumen) && p.volumen >= 0 && p.volumen <= 100 ? p.volumen : 45,
     ritmo: [.8, .9, 1, 1.1, 1.25, 1.5].includes(p?.ritmo) ? p.ritmo : 1,
@@ -109,7 +110,7 @@ export function iniciaSonido(almacen) {
     if (motor) lista.add(new Option('Automática · Navegador', 'auto'));
     for (const v of voces) lista.add(new Option(`${v.name} · ${v.lang}${v.localService ? '' : ' · En línea'}`, v.voiceURI));
     lista.value = grabada() ? CRONISTA : voces.some(v => v.voiceURI === ajustes.voz) ? ajustes.voz : 'auto';
-    $('.ayuda-voz').textContent = grabada() ? 'Voz original de Summa Imperialis en español latino. Las grabaciones se reproducen sin conexión a internet. Algunas escenas tienen solo un fragmento o texto.'
+    $('.ayuda-voz').textContent = grabada() ? 'Voz original de Summa Imperialis en español latino. Las grabaciones se reproducen sin conexión a internet. Las grabaciones cubren el relato inicial o un fragmento. El lector del navegador también lee las ampliaciones.'
       : !voces.length ? 'El navegador aún no ofrece voces en español. Comprueba las voces del dispositivo.'
       : voces.some(v => !v.localService) ? 'Las voces en línea usan el servicio de voz del navegador. Se da prioridad a las locales.'
       : 'Se usan las voces en español de tu dispositivo.';
@@ -120,6 +121,8 @@ export function iniciaSonido(almacen) {
   boton.onclick = () => {
     encargo?.pause();
     abre(`<div class="mezcla"><h2 id="titulo-ventana" tabindex="-1">Sonido y narración</h2>
+      <label class="interruptor"><input id="entrada-auto" type="checkbox"> Mostrar el águila al iniciar</label>
+      <label class="interruptor"><input id="mecanismo" type="checkbox"> Sonido del mecanismo al iniciar</label>
       <label class="interruptor"><input id="ambiente" type="checkbox"> Ambiente sonoro</label>
       <label class="nivel">Volumen <input type="range" id="volumen" min="0" max="100"><output for="volumen"></output></label>
       <p class="error-fondo" role="status"></p>
@@ -132,6 +135,11 @@ export function iniciaSonido(almacen) {
     </div>`);
     const ambiente = $('#ambiente'), nivel = $('#volumen'), salida = $('.nivel output');
     const auto = $('#automatica'), locutor = $('#locutor'), ritmo = $('#ritmo');
+    for (const [selector, clave] of [['#entrada-auto', 'entrada'], ['#mecanismo', 'mecanismo']]) {
+      const campo = $(selector);
+      campo.checked = ajustes[clave];
+      campo.onchange = () => { ajustes[clave] = campo.checked; guarda(); };
+    }
     ambiente.checked = ajustes.activo;
     auto.checked = ajustes.automatica;
     nivel.value = ajustes.volumen;
@@ -183,6 +191,7 @@ export function iniciaSonido(almacen) {
   };
 
   return {
+    get inicio() { return { entrada: ajustes.entrada, mecanismo: ajustes.mecanismo, volumen: ajustes.volumen }; },
     mensaje(audio) {
       encargo = audio;
       audio.playbackRate = ajustes.ritmo;

@@ -1,3 +1,4 @@
+import { ramas } from './pueblos.js';
 import { fichasImperio } from './imperio.js';
 import { fichasEjercitos } from './ejercitos.js';
 import { fichasFronteras } from './fronteras.js';
@@ -213,4 +214,5 @@ export const fichas = conLegiones([
   ...fichasEjercitos,
   ...fichasFronteras,
   ...fichasHistoria,
+  ...ramas,
 ]);

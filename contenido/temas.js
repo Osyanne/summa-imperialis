@@ -1,3 +1,4 @@
+import { ampliaciones } from './ampliaciones.js';
 import { temasImperio } from './imperio.js';
 import { temasEjercitos } from './ejercitos.js';
 import { temasFronteras } from './fronteras.js';
@@ -170,6 +171,9 @@ export const temas = recorrido.map(t => {
   const arte = portadas[t.id];
   return {
     ...t, portada: arte.portada,
-    escenas: t.escenas.map((e, i) => ({ ...e, ilustracion: arte.escenas[i] })),
+    escenas: t.escenas.map((e, i) => {
+      const { titulo, parrafos, fuentes } = ampliaciones[t.id][i];
+      return { ...e, ilustracion: arte.escenas[i], mas: [[titulo, ...parrafos]], fuentes: [...new Set([...e.fuentes, ...fuentes])] };
+    }),
   };
 });

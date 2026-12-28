@@ -162,7 +162,23 @@ const contexto = {
   'unificacion': 'terra',
   'gran-cruzada': 'cruzada',
 };
-export const ilustracionDe = id => obras[contexto[id] ?? id];
+const relacionados = {
+  'asur': 'mundos-astronave',
+  'ynnari': 'aeldari',
+  'sautekh': 'imotekh',
+  'szarekhan': 'rey-silente',
+  'goffs': 'ghazghkull',
+  'lunas-malvadas': 'orkos',
+  'behemoth': 'tiranidos',
+  'leviatan': 'octarius',
+  'farsight': 'tau',
+  'ferrofamiliares': 'nucleos-ancestrales',
+  'legion-negra': 'abaddon',
+};
+export const ilustracionDe = id => {
+  const clave = relacionados[id] ?? id;
+  return obras[contexto[clave] ?? clave];
+};
 export function urlArte(obra, ancho) {
   const url = 'https://assets.warhammer-community.com' + obra.ruta;
   // Los artículos antiguos sirven el mismo JPG a todos los tamaños. Una URL

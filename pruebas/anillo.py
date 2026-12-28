@@ -8,6 +8,56 @@ from playwright.sync_api import expect, sync_playwright
 RAIZ = Path(__file__).resolve().parents[1]
 
 
+def vitrina(navegador, url):
+    pagina = navegador.new_page(viewport={"width": 393, "height": 852}, device_scale_factor=2.75,
+                                is_mobile=True, has_touch=True, reduced_motion="no-preference")
+    errores = []
+    pagina.on("pageerror", lambda e: errores.append(str(e)))
+    pagina.add_init_script("""(() => {
+      window.dibujos = 0;
+      const gl = WebGL2RenderingContext.prototype;
+      const clear = gl.clear;
+      gl.clear = function () {
+        if (this.canvas.closest('.objeto')) dibujos++;
+        return clear.apply(this, arguments);
+      };
+    })()""")
+    pagina.goto(url + "/?entrada")
+    ver = pagina.locator
+    ver(".omitir").tap()
+    expect(ver(".portal-carta")).to_be_visible()
+    assert not pagina.evaluate("""performance.getEntriesByType('resource')
+        .some(r => r.name.includes('/escena/vitrina.js') || r.name.includes('/three.module'))""")
+    ver("a.atajo[href='#reliquias']").tap()
+    expect(ver(".pista-giro")).to_contain_text("Arrastra", timeout=20000)
+    pieza = ver(".objeto canvas")
+    pagina.wait_for_function("dibujos > 0")
+    pagina.wait_for_timeout(900)
+    antes = pagina.evaluate("dibujos")
+    pagina.wait_for_timeout(450)
+    assert pagina.evaluate("dibujos") == antes, "La vitrina sigue dibujando en reposo"
+    caja = pieza.bounding_box()
+    x, y = caja["x"] + caja["width"]/2, caja["y"] + caja["height"]/2
+    pagina.mouse.move(x, y)
+    pagina.mouse.down()
+    pagina.mouse.move(x + 50, y + 12, steps=4)
+    pagina.wait_for_function("n => dibujos > n", arg=antes)
+    assert pieza.evaluate("c => c.width <= c.clientWidth * 1.5 + 1")
+    pagina.mouse.up()
+    pagina.wait_for_function("c => c.width > c.clientWidth * 2.5", arg=pieza.element_handle())
+    vistos = set()
+    for boton in ver(".rueda button").all():
+        boton.tap()
+        expect(boton).to_have_attribute("aria-pressed", "true")
+        vistos.add(ver(".cartela h2").inner_text())
+    assert len(vistos) == 12
+    ver(".cartela .boton").tap()
+    expect(pieza).to_have_count(0)
+    assert not errores, errores
+    pagina.close()
+    print("Entrada, carga diferida de la vitrina, doce piezas, giro, nitidez y reposo verificados.")
+
+
 def prueba(navegador, url):
     pagina = navegador.new_page(viewport={"width": 393, "height": 852}, device_scale_factor=2.75,
                                 is_mobile=True, has_touch=True, reduced_motion="no-preference")
@@ -31,7 +81,7 @@ def prueba(navegador, url):
         return dibuja.apply(this, arguments);
       };
     })()""")
-    pagina.goto(url + "/?3d")
+    pagina.goto(url + "/?anillo")
     ver = pagina.locator
     expect(ver(".giro")).to_be_visible(timeout=30000)
     expect(ver(".menu .inicio")).to_be_visible()
@@ -89,7 +139,7 @@ def epocas(navegador, url):
     pagina = navegador.new_page(viewport={"width": 1440, "height": 780}, reduced_motion="reduce")
     errores = []
     pagina.on("pageerror", lambda e: errores.append(str(e)))
-    pagina.goto(url + "/#epocas/gran-sueno")
+    pagina.goto(url + "/?anillo#epocas/gran-sueno")
     ver = pagina.locator
     seguir = ver(".sigue-epoca")
     expect(seguir).to_be_visible(timeout=20000)
@@ -118,6 +168,7 @@ if __name__ == "__main__":
             direccion = servidor.stdout.readline().strip().split()[-1]
             with sync_playwright() as pw:
                 chrome = pw.chromium.launch(channel="chrome")
+                vitrina(chrome, direccion)
                 prueba(chrome, direccion)
                 epocas(chrome, direccion)
                 chrome.close()
