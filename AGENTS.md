@@ -1,4 +1,4 @@
-# Umbral
+# Summa Imperialis
 
 - El sitio usa módulos ES sin compilación. `npm start` sirve solo la aplicación en el puerto 8000. Si introduces otro formato de recurso, revisa las rutas y los tipos MIME de `herramientas/servidor.js`.
 - `app.js` traduce el hash en una vista. Las vistas reciben el contexto de la aplicación y pueden devolver `tecla` y `ajusta`. La lógica de estudio vive en `logica.js` y se prueba sin abrir un navegador.

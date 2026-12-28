@@ -4,6 +4,7 @@ import { dondeSale, lectura, resultado, temaInicial } from '../logica.js';
 import { cargaAlVer, imagen, lamina } from './arte.js';
 import { $, abreNotas, arteFicha, botonNotas, calma, letras, relato, sello } from './comun.js';
 import { botonDescarga } from './descarga.js';
+import { credencial } from './historiador.js';
 
 const credito = p => `<p class="credito"><a href="${p.articulo}" target="_blank" rel="noopener noreferrer">${p.pie} ↗</a> · © Games Workshop</p>`;
 const punto = l => l.paso === 'preguntas' ? `Pregunta ${l.pregunta + 1}` : `Escena ${l.paso}`;
@@ -23,8 +24,9 @@ export function indice({ panel, progreso, escena, movil }) {
       <b>${t.titulo}</b><span class="estado">${estado}${!l && !hecho && i === siguiente ? ' · Siguiente' : ''}</span>
     </a></li>`;
   };
-  panel.innerHTML = `<header class="indice"><h2 tabindex="-1">Temas</h2>
+  panel.innerHTML = `<header class="indice"><h2 tabindex="-1">Volúmenes</h2>
     <div><p>${terminados} de ${temas.length} terminados</p><div class="avance" aria-hidden="true">${temas.map(t => `<i${t.id in progreso.temas ? ' class="hecho"' : ''}></i>`).join('')}</div></div></header>
+    ${credencial(progreso)}
     <ol class="tomos">${temas.map(entrada).join('')}</ol>
     <div class="acciones"><a href="#" class="boton discreto">Volver al mapa</a>
       ${escena ? '<a class="enlace" href="?ligero#temas">Usar vista sin 3D</a>' : '<a class="enlace" href="?3d">Probar el mapa 3D</a>'}
@@ -34,19 +36,19 @@ export function indice({ panel, progreso, escena, movil }) {
   return { salir: cargaAlVer(panel) };
 }
 
-/** Lo que se lee al pie del mapa: el tema que queda delante. */
+/** Lo que se lee al pie del mapa: el volumen que queda delante. */
 export function mapa({ panel, progreso, escena, movil, gira, calidad }, { i }) {
   const { id, titulo } = temas[i], l = lectura(progreso, temas[i]);
   const retomar = movil && l ? `<a class="boton" href="#${id}/${l.paso}">Continuar</a>` : l ? continuar(l) : '';
-  panel.innerHTML = `<p class="orden">Tema ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
-    <div class="acciones">${retomar}<a class="boton${l ? ' discreto' : ''}" href="#${id}">Ver este tema</a></div>`;
+  panel.innerHTML = `<p class="orden">Volumen ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
+    <div class="acciones">${retomar}<a class="boton${l ? ' discreto' : ''}" href="#${id}">Ver este volumen</a></div>`;
   if (!movil) return;
   panel.insertAdjacentHTML('beforeend', `<div class="giro">
-    <button aria-label="Tema anterior">‹</button>
+    <button aria-label="Volumen anterior">‹</button>
     <label>3D <select aria-label="Calidad del mapa 3D">
       <option value="ahorro">Ahorro</option><option value="equilibrado">Equilibrado</option><option value="alto">Alto</option>
     </select></label>
-    <button aria-label="Tema siguiente">›</button>
+    <button aria-label="Volumen siguiente">›</button>
   </div>`);
   const ajuste = $('.giro select', panel);
   ajuste.value = escena.calidad;
@@ -64,7 +66,7 @@ export function altar({ panel, escena, progreso, movil }, { i }) {
   const { id, titulo, portada, escenas, preguntas } = temas[i], l = lectura(progreso, temas[i]);
   const nota = resultado(progreso, temas[i]);
   panel.style.setProperty('--espera', calma || !escena || movil ? '0ms' : '1100ms');
-  panel.innerHTML = `<p class="orden">Tema ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
+  panel.innerHTML = `<p class="orden">Volumen ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
     <p class="credito">${escenas.length} escenas y ${preguntas.length} preguntas</p>
     <div class="acciones">${l ? continuar(l) : `<a class="boton" href="#${id}/1">${id in progreso.temas ? 'Volver a leerlo' : 'Entrar en el cuadro'}</a>`}<a class="boton discreto" href="#">Volver al mapa</a></div>
     ${l || nota ? `<div class="otras">${l ? `<a class="enlace" data-reinicia href="#${id}/1">Empezar de nuevo</a>` : ''}
@@ -107,7 +109,7 @@ export function epocas({ panel, escena }, { id }) {
       </div>
       <p class="notas">
         ${escena ? '<button type="button" class="enlace sigue-epoca" hidden></button>' : ''}
-        ${botonNotas(s)}${sale ? `<a class="enlace" href="#${temas[sale.tema].id}/${sale.escena + 1}">Leerlo en el tema ${NUMEROS[sale.tema]}</a>` : ''}</p>`;
+        ${botonNotas(s)}${sale ? `<a class="enlace" href="#${temas[sale.tema].id}/${sale.escena + 1}">Leerlo en el volumen ${NUMEROS[sale.tema]}</a>` : ''}</p>`;
     $('[data-notas]', panel).onclick = () => abreNotas(s, s.nombre);
     if (escena) {
       const cuerpo = $('.cuerpo', panel);

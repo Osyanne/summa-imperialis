@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.umbral.archivo" android:versionCode="1" android:versionName="1.0">
+    package="com.umbral.archivo" android:versionCode="2" android:versionName="1.1">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <!-- Las láminas opcionales se consultan en el servidor de Warhammer Community. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <application android:label="Umbral" android:icon="@mipmap/umbral"
+    <application android:label="Summa Imperialis" android:icon="@mipmap/umbral"
         android:theme="@style/Umbral" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="true">

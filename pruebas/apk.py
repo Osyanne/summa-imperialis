@@ -23,7 +23,7 @@ def prueba(z, navegador):
         recurso = "assets/sitio/" + ruta
         assert recurso in entradas, recurso
         assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
-    assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 64
+    assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 65
     fallos = []
 
     def local(peticion):
@@ -60,6 +60,26 @@ def prueba(z, navegador):
     v(".comprobar").tap()
     expect(v(".estado-descarga")).to_contain_text("sin conexión")
     v(".ventana form button").last.tap()
+    v(".credencial").tap()
+    expect(v(".linaje-imperial h2")).to_have_text("Copista")
+    v(".legajo summary").tap()
+    v("#nombre-imperial").fill("Selene")
+    v(".legajo form button").tap()
+    v(".legajo summary").tap()
+    v(".escuchar-parte").tap()
+    p.wait_for_function("document.querySelector('.encargo audio').currentTime > 0")
+    v(".escuchar-parte").tap()
+    v(".pruebas [data-ficha=cadia]").tap()
+    expect(v(".ventana h2")).to_have_text("Cadia")
+    v(".ventana form button").last.tap()
+    v(".dictamen button").filter(has_text="El ataque fracasó").tap()
+    expect(v(".pista-caso")).to_contain_text("cadianos")
+    v(".dictamen button").filter(has_text="El planeta se quebró").tap()
+    expect(v(".ascenso")).to_contain_text("Escriba")
+    p.goto(URL + "#historiador/cadia")
+    p.reload()
+    expect(v(".refrendo .signatario")).to_have_text("Selene")
+    p.goto(URL)
     v(".siguiente .boton").first.tap()
     v(".narrar").tap()
     expect(v(".posicion-voz input")).to_be_enabled()
@@ -75,12 +95,12 @@ def prueba(z, navegador):
     p.reload()
     expect(v(".siguiente .subtitulo")).to_have_text("Un millón de mundos")
     assert not fallos, fallos
-    print("APK validado. Inicio sin internet, audio, archivo, épocas y progreso verificados en Chrome.")
+    print("APK validado. Inicio sin internet, encargo, firma, ascenso, audio, archivo, épocas y progreso verificados en Chrome.")
     ctx.close()
 
 
 if __name__ == "__main__":
-    with ZipFile(RAIZ / "output/Umbral.apk") as z, sync_playwright() as p:
+    with ZipFile(RAIZ / "output/Summa-Imperialis.apk") as z, sync_playwright() as p:
         chrome = p.chromium.launch(channel="chrome")
         prueba(z, chrome)
         chrome.close()

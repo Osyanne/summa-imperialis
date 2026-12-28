@@ -12,4 +12,4 @@ for (const ruta of [...rutas, 'recursos/three/LICENSE', 'recursos/tipografia/OFL
 }
 await writeFile(new URL('sw.js', carpeta), sw);
 await publicaEdicion(carpeta, rutas);
-console.log(`Umbral · ${rutas.length} archivos para usar sin conexión.`);
+console.log(`Summa Imperialis · ${rutas.length} archivos para usar sin conexión.`);

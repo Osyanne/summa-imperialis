@@ -15,7 +15,7 @@ function profundizar(i, n) {
 const pasos = (n, total) => `<span class="pasos" aria-hidden="true">${Array.from({ length: total }, (_, k) => `<i${k < n ? ' class="hecho"' : ''}></i>`).join('')}</span>`;
 const escuchar = `<button type="button" class="narrar"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
   <path d="M3 1v14l11-7z"/><path d="M3 1h4v14H3zm6 0h4v14H9z"/></svg><span>Escuchar</span></button>`;
-const cabecera = (i, que, n, total) => `<p class="orden">Tema ${NUMEROS[i]}<span> · ${que} ${n} de ${total}</span>${que === 'Escena' ? escuchar : ''}</p>${pasos(n, total)}`;
+const cabecera = (i, que, n, total) => `<p class="orden">Volumen ${NUMEROS[i]}<span> · ${que} ${n} de ${total}</span>${que === 'Escena' ? escuchar : ''}</p>${pasos(n, total)}`;
 const opciones = lista => `<div class="opciones">${baraja(lista).map(o => `<button class="opcion" type="button">${o}</button>`).join('')}</div>`;
 
 /** Marca las opciones: sello en la buena, tachada la elegida si no lo era. */
@@ -55,7 +55,7 @@ export function minuto(ctx, { i, minuto: id }) {
     $('.cuenta', panel).innerHTML = `<p class="veredicto" tabindex="-1">${bien ? '¡Correcto!' : 'La respuesta es «' + lista[0] + '».'}</p><p>${prosa(m.porque)}</p>${profundizar(i, n)}`;
     const siguiente = sesionBreve(progreso).siguiente ?? minutos[indice + 1];
     $('.acciones', panel).insertAdjacentHTML('beforeend', `<a href="#" class="boton discreto">Terminar</a>
-      ${siguiente ? `<a class="boton" data-cambia href="#minuto/${siguiente.id}">Otra lectura</a>` : '<a class="boton" href="#temas">Temas</a>'}`);
+      ${siguiente ? `<a class="boton" data-cambia href="#minuto/${siguiente.id}">Otra lectura</a>` : '<a class="boton" href="#temas">Volúmenes</a>'}`);
     if (ahora) {
       if (e.adivina) ctx.sonido.escena(e, true, clave);
       const aviso = $('.veredicto', panel);
@@ -78,7 +78,7 @@ export function minuto(ctx, { i, minuto: id }) {
   return { ajusta: () => enfoca(ctx, i, e.plano) };
 }
 
-/** Una escena del tema `i`; `n` empieza en 1. */
+/** Una escena del volumen `i`; `n` empieza en 1. */
 export function lee(ctx, { i, n, consulta }) {
   const { panel } = ctx, { id, escenas } = temas[i], e = escenas[n - 1];
   const intentos = consulta ? {} : marcarLectura(ctx.progreso, temas[i], n).intentos;
@@ -92,7 +92,7 @@ export function lee(ctx, { i, n, consulta }) {
     if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', profundizar(i, n));
     if (consulta) {
       const pendiente = temas[temaInicial(ctx.progreso, temas)], l = lectura(ctx.progreso, pendiente);
-      const seguir = l ? `<a class="boton" href="#${pendiente.id}/${l.paso}">Retomar curso</a>` : `<a class="boton" href="#${id}">Ver tema</a>`;
+      const seguir = l ? `<a class="boton" href="#${pendiente.id}/${l.paso}">Retomar curso</a>` : `<a class="boton" href="#${id}">Ver volumen</a>`;
       $('.acciones', panel).innerHTML = `<a class="boton discreto" href="${consulta}">Mapa</a>${botonNotas(e)}${seguir}`;
     }
     ctx.sonido.escena(e, !!intento, `${i + 1}-${n}`);
@@ -169,16 +169,16 @@ export function resumen(ctx, { i }) {
   const destino = completo ? 'repaso' : 'temas';
   const plano = [0.5, 0.5, 1];
   const proximo = sigue >= 0
-    ? `<a class="boton discreto" href="#${temas[sigue].id}">Ir al tema ${NUMEROS[sigue]}</a>`
-    : `<a class="boton discreto" href="#${destino}">${completo ? 'Ver repaso' : 'Ver los temas'}</a>`;
+    ? `<a class="boton discreto" href="#${temas[sigue].id}">Ir al volumen ${NUMEROS[sigue]}</a>`
+    : `<a class="boton discreto" href="#${destino}">${completo ? 'Ver repaso' : 'Ver los volúmenes'}</a>`;
   const correccion = fallos.length ? `
     <a class="enlace practica" href="#repaso/${id}">Practicar ${fallos.length === 1 ? 'el fallo' : `los ${fallos.length} fallos`}</a>
     <h3 class="adivina">Escenas para repasar</h3>
     <ul class="repasar">${repasar.map(n => `<li><a href="#${id}/${n}" class="termino">${escenas[n - 1].titulo}</a></li>`).join('')}</ul>` : '';
-  panel.innerHTML = `${lamina(tema.portada)}<p class="orden">Tema ${NUMEROS[i]} terminado</p>
+  panel.innerHTML = `${lamina(tema.portada)}<p class="orden">Volumen ${NUMEROS[i]} terminado</p>
     <h2 tabindex="-1">${aciertos} de ${preguntas.length}</h2>
     <p class="sellos" aria-hidden="true">${preguntas.map((p, k) => `<span>${fallos.includes(p) ? '' : sello(250 + k * 260)}</span>`).join('')}</p>
-    <div class="cuerpo"><p>${completo ? 'Has completado los doce temas de Umbral. ' : ''}Estas preguntas ya forman parte de tu repaso. Con cada acierto tardarán más en volver.</p>${correccion}</div>
+    <div class="cuerpo"><p>${completo ? 'Has completado los doce volúmenes de Summa Imperialis. ' : ''}Estas preguntas ya forman parte del registro de repaso. Con cada acierto tardarán más en volver.</p>${correccion}</div>
     <div class="acciones"><a class="boton" href="#">Volver al mapa</a>${proximo}</div>`;
   enfoca(ctx, i, plano);
   return { ajusta: () => enfoca(ctx, i, plano) };

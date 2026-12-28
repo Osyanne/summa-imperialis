@@ -1,4 +1,4 @@
-// Servidor local para los módulos ES y recursos de Umbral. Se inicia con npm start.
+// Servidor local para los módulos ES y recursos de Summa Imperialis. Se inicia con npm start.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -56,5 +56,5 @@ const servidor = createServer(async (peticion, respuesta) => {
 });
 // Las pruebas piden el puerto 0 para que el sistema les asigne uno libre.
 servidor.listen(Number(process.argv[2] ?? 8000), '127.0.0.1', () => {
-  console.log(`Umbral en http://127.0.0.1:${servidor.address().port}`);
+  console.log(`Summa Imperialis en http://127.0.0.1:${servidor.address().port}`);
 });

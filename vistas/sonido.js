@@ -19,7 +19,7 @@ function preferencias(almacen) {
 export function iniciaSonido(almacen) {
   const boton = $('.sonido'), ajustes = preferencias(almacen);
   const motor = window.SpeechSynthesisUtterance && window.speechSynthesis;
-  let iniciado = false, lectura = null, errorFondo = '', modo;
+  let iniciado = false, lectura = null, errorFondo = '', modo, encargo = null;
   const fondo = ambiente(mensaje => {
     ajustes.activo = false;
     errorFondo = mensaje;
@@ -40,9 +40,9 @@ export function iniciaSonido(almacen) {
       play.dataset.estado = estado;
       $('span', play).textContent = { leyendo: 'Pausar', pausa: 'Reanudar', listo: fragmento ? 'Escuchar fragmento' : 'Escuchar', fin: 'Repetir' }[estado];
       let aviso = '';
-      if (falta) aviso = 'Esta escena no tiene grabación de El Cronista.';
+      if (falta) aviso = 'Esta escena no tiene grabación de El Escriba.';
       else if (grabada() && respondida && soloTexto.has(clave + '-r')) aviso = 'La explicación está disponible por escrito.';
-      else if (grabada() && respondida && fragmentos.has(clave + '-r')) aviso = 'El Cronista narra un fragmento de la explicación.';
+      else if (grabada() && respondida && fragmentos.has(clave + '-r')) aviso = 'El Escriba narra un fragmento de la explicación.';
       $('.aviso-voz').textContent = error || aviso;
     }
     const prueba = $('.probar-voz');
@@ -67,7 +67,7 @@ export function iniciaSonido(almacen) {
   const creaLector = () => grabada() ? cronista(alCambiar, progreso) : lector(motor, alCambiar);
   let narrador = creaLector();
   function actualiza() {
-    const voz = narrador.estado === 'leyendo';
+    const voz = narrador.estado === 'leyendo' || (encargo && !encargo.paused);
     boton.classList.toggle('activo', voz || (iniciado && ajustes.activo && ajustes.volumen > 0));
     fondo({ ...ajustes, activo: iniciado && ajustes.activo, leyendo: modo === 'dentro' || modo === 'altar', voz });
   }
@@ -84,6 +84,7 @@ export function iniciaSonido(almacen) {
   document.addEventListener('click', habilita, { once: true, capture: true });
   document.addEventListener('keydown', e => { if (['Enter', ' ', 'ArrowRight', 'ArrowLeft'].includes(e.key)) habilita(); }, true);
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) encargo?.pause();
     if (document.hidden) narrador.pausa();
     actualiza();
   });
@@ -104,11 +105,11 @@ export function iniciaSonido(almacen) {
     const lista = $('#locutor');
     if (!lista) return;
     const voces = vocesEnEspanol(motor);
-    lista.replaceChildren(new Option('El Cronista · Umbral', CRONISTA));
+    lista.replaceChildren(new Option('El Escriba · Summa Imperialis', CRONISTA));
     if (motor) lista.add(new Option('Automática · Navegador', 'auto'));
     for (const v of voces) lista.add(new Option(`${v.name} · ${v.lang}${v.localService ? '' : ' · En línea'}`, v.voiceURI));
     lista.value = grabada() ? CRONISTA : voces.some(v => v.voiceURI === ajustes.voz) ? ajustes.voz : 'auto';
-    $('.ayuda-voz').textContent = grabada() ? 'Voz original de Umbral en español latino. Las grabaciones se reproducen sin conexión a internet. Algunas escenas tienen solo un fragmento o texto.'
+    $('.ayuda-voz').textContent = grabada() ? 'Voz original de Summa Imperialis en español latino. Las grabaciones se reproducen sin conexión a internet. Algunas escenas tienen solo un fragmento o texto.'
       : !voces.length ? 'El navegador aún no ofrece voces en español. Comprueba las voces del dispositivo.'
       : voces.some(v => !v.localService) ? 'Las voces en línea usan el servicio de voz del navegador. Se da prioridad a las locales.'
       : 'Se usan las voces en español de tu dispositivo.';
@@ -117,6 +118,7 @@ export function iniciaSonido(almacen) {
   $('.ventana').addEventListener('close', () => { if (!lectura && $('.probar-voz')) narrador.parar(); });
 
   boton.onclick = () => {
+    encargo?.pause();
     abre(`<div class="mezcla"><h2 id="titulo-ventana" tabindex="-1">Sonido y narración</h2>
       <label class="interruptor"><input id="ambiente" type="checkbox"> Ambiente sonoro</label>
       <label class="nivel">Volumen <input type="range" id="volumen" min="0" max="100"><output for="volumen"></output></label>
@@ -181,7 +183,15 @@ export function iniciaSonido(almacen) {
   };
 
   return {
+    mensaje(audio) {
+      encargo = audio;
+      audio.playbackRate = ajustes.ritmo;
+      audio.onplay = () => { narrador.parar(); actualiza(); };
+      audio.onpause = actualiza;
+    },
     navegar(nuevoModo) {
+      encargo?.pause();
+      encargo = null;
       modo = nuevoModo;
       lectura = null;
       narrador.parar();
@@ -193,7 +203,7 @@ export function iniciaSonido(almacen) {
       $('.narrar').onclick = reproduceOPausa;
       $('.posicion-voz')?.remove();
       $('.pasos').insertAdjacentHTML('afterend', `<div class="posicion-voz" hidden>
-        <span>El Cronista</span><input type="range" aria-label="Posición de la narración" min="0" step=".1"><time></time>
+        <span>El Escriba</span><input type="range" aria-label="Posición de la narración" min="0" step=".1"><time></time>
       </div>`);
       $('.posicion-voz input').oninput = e => narrador.saltar(e.target.valueAsNumber);
       narrador.parar();

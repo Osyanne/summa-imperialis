@@ -25,7 +25,7 @@ export function repaso({ panel, progreso, guarda }, { id }) {
     let mensaje;
     if (practica) mensaje = total ? `Recordaste ${sabidas} de ${total}. Tus fechas de repaso siguen igual.` : 'No hay fallos para practicar.';
     else if (total) mensaje = sabidas === total ? 'Las sabías todas.' : `Sabías ${sabidas} de ${total}. Las que fallaste vuelven mañana.`;
-    else mensaje = dias === null ? 'Termina un tema para recibir tus primeras tarjetas al día siguiente.' : `Hoy no te toca nada. La próxima tanda llega ${cuando(dias)}.`;
+    else mensaje = dias === null ? 'Termina un volumen para recibir tus primeras tarjetas al día siguiente.' : `Hoy no te toca nada. La próxima tanda llega ${cuando(dias)}.`;
     const practicaLibre = faltanHoy ? `<a class="boton" href="#repaso">Seguir repasando (${faltanHoy})</a>`
       : errores.length ? `<a class="boton" href="#repaso/fallos">Practicar fallos (${errores.length})</a>` : '';
     panel.innerHTML = `${lamina((tema ?? temas[0]).portada)}
@@ -38,7 +38,7 @@ export function repaso({ panel, progreso, guarda }, { id }) {
     panel.innerHTML = `<h2 tabindex="-1">${practica ? 'Práctica de fallos' : 'Repaso'}</h2>
       <p class="cuantas" role="status">${total - cola.length + 1} de ${total}${practica ? ' · Sin cambiar las fechas de repaso' : ''}</p>
       <div class="mazo" style="--quedan:${Math.min(2, cola.length - 1)}"><div class="carta">
-        <button class="cara frente" type="button"><span class="orden">Tema ${NUMEROS[p.tema]}</span><span class="pregunta">${p.pregunta}</span><span class="pista">Piensa la respuesta y toca para darle la vuelta</span></button>
+        <button class="cara frente" type="button"><span class="orden">Volumen ${NUMEROS[p.tema]}</span><span class="pregunta">${p.pregunta}</span><span class="pista">Piensa la respuesta y toca para darle la vuelta</span></button>
         <div class="cara dorso" inert><p class="respuesta" tabindex="-1">${p.opciones[0]}</p><p>${prosa(p.porque)}</p><p class="sale"><a href="#${temas[p.tema].id}/${p.escena}">Volver a leer la escena</a></p>${sello()}</div>
       </div></div>
       <div class="acciones" inert><button class="boton discreto" type="button">No la sabía</button><button class="boton" type="button">La sabía</button></div>

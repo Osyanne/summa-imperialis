@@ -1,5 +1,25 @@
 // Progreso, repaso y búsqueda. No toca la pantalla: se prueba con `node --test`.
 const CLAVE = 'umbral';
+// Los rangos son parte de la experiencia de lectura. El historial previo
+// sigue contando aunque se abra por primera vez el expediente.
+export const rangos = [
+  [0, 'Copista'], [1, 'Escriba'], [4, 'Archivero'], [9, 'Historitor'], [18, 'Maestro del archivo'],
+];
+
+export function expediente(progreso, temas, encargos, breves) {
+  const volumenes = temas.filter(t => Object.hasOwn(progreso.temas, t.id)).length;
+  const abiertos = encargos.filter(c => progreso.dictamenes?.[c.id] !== true);
+  const cerrados = encargos.length - abiertos.length;
+  const sellos = volumenes + cerrados + Math.floor(breves / 5);
+  const i = rangos.filter(([meta]) => sellos >= meta).length - 1;
+  return { volumenes, cerrados, sellos, breves, pendiente: abiertos[0], rango: rangos[i][1], siguiente: rangos[i + 1] };
+}
+
+export function sellar(progreso, encargo, opcion) {
+  if (opcion !== encargo.opciones[0] || progreso.dictamenes?.[encargo.id] === true) return false;
+  progreso.dictamenes = { ...progreso.dictamenes, [encargo.id]: true };
+  return true;
+}
 const SALTOS = [1, 3, 7, 16, 35]; // días hasta el siguiente repaso, según los aciertos seguidos
 
 const esObjeto = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -24,6 +44,8 @@ export function cargar(almacen) {
       }
       if (!Array.isArray(p.lecturas)) delete p.lecturas;
       if (!esObjeto(p.resultados)) delete p.resultados;
+      if (!esObjeto(p.dictamenes)) delete p.dictamenes;
+      if (typeof p.firma !== 'string' || p.firma.length > 32) delete p.firma;
       return p;
     }
   } catch { /* corrupto: se trata igual que una forma desconocida */ }

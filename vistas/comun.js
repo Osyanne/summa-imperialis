@@ -15,7 +15,7 @@ export const archivo = [...fichas, ...sucesos];
 // Vistas de consulta del buscador, independientes del avance y de las respuestas.
 export const escenasArchivo = temas.flatMap((t, i) => t.escenas.map((e, n) => ({
   id: 'escena-' + t.id + '-' + (n + 1), tipo: 'escena', nombre: e.titulo, en: e.titulo,
-  resumen: 'Tema ' + NUMEROS[i] + ' · ' + t.titulo, fecha: 'Tema ' + NUMEROS[i] + ' · ' + (n + 1) + ' de ' + t.escenas.length,
+  resumen: 'Volumen ' + NUMEROS[i] + ' · ' + t.titulo, fecha: 'Volumen ' + NUMEROS[i] + ' · ' + (n + 1) + ' de ' + t.escenas.length,
   ilustracion: e.ilustracion, texto: e.texto, fuentes: e.fuentes, canon: e.canon, ver: [lecturas[t.id][n]], origen: { tema: i, escena: n },
 })));
 const porId = new Map([...archivo, ...escenasArchivo].map(f => [f.id, f]));
@@ -112,7 +112,7 @@ export function abreFicha(id, vuelta = false) {
   const epoca = cronologia.find(s => s.id === id);
   const paso = itinerario.indexOf(id), despues = paso >= 0 && itinerario[paso + 1];
   abre(`${lamina(arteFicha(id), 'ficha-arte')}
-    <p class="orden">${l ? 'Legión ' + l.numero + ' · ' + l.legion : UNO[f.tipo]}${f.fecha ? `<span> · ${f.fecha}</span>` : ''}</p>
+    <p class="orden">${l ? 'Legión ' + l.numero + ' · ' + l.legion : 'Registro · ' + UNO[f.tipo]}${f.fecha ? `<span> · ${f.fecha}</span>` : ''}</p>
     <h2 id="titulo-ventana" tabindex="-1">${l?.nombre ?? f.nombre}</h2>${f.en === f.nombre ? '' : `<p class="en" lang="en">${f.en}</p>`}
     ${l ? `<p class="linaje">${l.en} · ${l.mundo}<br>En la Herejía · ${l.rebelde ? 'Con Horus' : 'Con el Emperador'}</p>` : ''}
     ${l ? saltosLegion : ''}
@@ -123,7 +123,7 @@ export function abreFicha(id, vuelta = false) {
     ${despues ? `<p class="sigue-historia">${enlaceFicha(despues, 'Historia imperial · ' + porId.get(despues).nombre + ' →')}</p>` : ''}
     <h3>Ver también</h3><ul class="vecinas">${f.ver.map(v => `<li>${enlaceFicha(v)}</li>`).join('')}</ul>
     ${notas(f)}
-    ${sale ? `<p class="sale">Sale en <a href="#${temas[sale.tema].id}/${sale.escena + 1}">el tema ${NUMEROS[sale.tema]}, «${temas[sale.tema].escenas[sale.escena].titulo}»</a>.</p>` : ''}`);
+    ${sale ? `<p class="sale">Sale en <a href="#${temas[sale.tema].id}/${sale.escena + 1}">el volumen ${NUMEROS[sale.tema]}, «${temas[sale.tema].escenas[sale.escena].titulo}»</a>.</p>` : ''}`);
   $('.hoja', ventana).dataset.id = id;
   if (l) vinculaEtapas();
   if (anteriores.length) {

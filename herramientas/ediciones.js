@@ -45,7 +45,7 @@ export async function ultimaEdicion() {
 }
 
 export async function publicaEdicion(carpeta, rutas) {
-  if (!existsSync(privada)) throw Error('Falta la clave de ediciones de Umbral en ~/.android/umbral.');
+  if (!existsSync(privada)) throw Error('Falta la clave de ediciones de Summa Imperialis en ~/.android/umbral.');
   const previa = await ultimaEdicion();
   const archivos = await inventario(carpeta, rutas);
   const cambio = JSON.stringify(previa.archivos) !== JSON.stringify(archivos);

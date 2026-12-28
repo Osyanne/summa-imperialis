@@ -260,7 +260,7 @@ def cronista(pagina, url):
     expect(ver(".aviso-voz")).to_contain_text("no tiene grabación")
     expect(ver(".narrar")).to_be_hidden()
     assert not errores, errores
-    print("Grabaciones, avance, respuestas y pausas de El Cronista verificados.", flush=True)
+    print("Grabaciones, avance, respuestas y pausas de El Escriba verificados.", flush=True)
 
 
 def explorar_y_escuchar(pagina, url):

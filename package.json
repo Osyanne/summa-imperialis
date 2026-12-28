@@ -1,12 +1,12 @@
 {
-  "name": "umbral",
+  "name": "summa-imperialis",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node herramientas/servidor.js",
     "movil": "node herramientas/publicar.js",
     "apk": "node herramientas/apk.js",
-    "test": "node --test",
+    "test": "node --test pruebas/*.test.js",
     "test:apk": "python pruebas/apk.py",
     "test:navegador": "python pruebas/recorrido.py",
     "test:anillo": "python pruebas/anillo.py"

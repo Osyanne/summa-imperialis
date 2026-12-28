@@ -3,7 +3,7 @@ import { enApk, accesoApk, iniciaApk, estadoApk } from './android.js';
 
 export const botonDescarga = enApk ? accesoApk : `<button class="atajo descarga" type="button" aria-haspopup="dialog">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4v17m-7-7 7 7 7-7M5 20v7h22v-7"/></svg>
-  <span>Umbral sin conexión<small>Instalar o guardar en el celular</small></span>
+  <span>Summa Imperialis sin conexión<small>Instalar o guardar en el celular</small></span>
 </button>`;
 const disponible = !!navigator.serviceWorker && window.isSecureContext && !!window.caches;
 let instalador, guardado = false, progreso = '', error = '';
@@ -18,7 +18,7 @@ export function estadoDescarga() {
   $('.descargar').textContent = progreso ? 'Guardando…' : 'Guardar sin conexión';
   $('.borrar-descarga').hidden = !guardado || !!progreso;
   $('.estado-descarga').textContent = error || progreso || (guardado ? 'Listo para usar sin conexión.' :
-    disponible ? 'Mantén Umbral abierto hasta que se complete la descarga.' : 'Abre el enlace seguro en Chrome para guardar una copia.');
+    disponible ? 'Mantén Summa Imperialis abierta hasta que se complete la descarga.' : 'Abre el enlace seguro en Chrome para guardar una copia.');
   const instalada = matchMedia('(display-mode: standalone)').matches;
   $('.instalar').hidden = !instalador || instalada;
   $('.como-instalar').hidden = instalada || !!instalador;
@@ -52,7 +52,7 @@ async function descargar() {
     sigue(trabajador);
   } catch {
     progreso = '';
-    error = 'No se pudo iniciar la descarga. Abre Umbral en Chrome con conexión y vuelve a intentarlo.';
+    error = 'No se pudo iniciar la descarga. Abre Summa Imperialis en Chrome con conexión y vuelve a intentarlo.';
     estadoDescarga();
   }
 }
@@ -70,11 +70,11 @@ async function borrar() {
 
 function panel() {
   abre(`<div class="sin-red">
-    <h2 id="titulo-ventana" tabindex="-1">Umbral en tu celular</h2>
+    <h2 id="titulo-ventana" tabindex="-1">Summa Imperialis en tu celular</h2>
     <p class="como-instalar">En el menú de Chrome para Android, toca «Instalar y crear acceso directo» y luego «Instalar».</p>
-    <button type="button" class="boton instalar" hidden>Instalar Umbral</button>
+    <button type="button" class="boton instalar" hidden>Instalar Summa Imperialis</button>
     <h3>Estudiar sin internet</h3>
-    <p>Guarda las 70 escenas, el archivo de lore, el mapa y el audio de El Cronista en este dispositivo (unos 25 MB). Las ilustraciones de Warhammer Community y las fuentes externas requieren internet.</p>
+    <p>Guarda las 70 escenas, el archivo de lore, el mapa y el audio de El Escriba en este dispositivo (unos 25 MB). Las ilustraciones de Warhammer Community y las fuentes externas requieren internet.</p>
     <p class="estado-descarga" role="status"></p>
     <button type="button" class="boton descargar">Guardar sin conexión</button>
     <button type="button" class="enlace borrar-descarga" hidden>Quitar descarga y conservar mi progreso</button>

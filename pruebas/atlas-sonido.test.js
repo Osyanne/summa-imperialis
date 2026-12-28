@@ -54,7 +54,7 @@ test('el lector prioriza las voces locales en español y admite catálogos vací
   assert.deepEqual(vocesEnEspanol(undefined), []);
 });
 
-test('cada pista de El Cronista coincide con su escena y la explicación espera a la respuesta', () => {
+test('cada pista de El Escriba coincide con su escena y la explicación espera a la respuesta', () => {
   const archivos = [], claves = new Set();
   temas.forEach((t, i) => t.escenas.forEach((e, j) => {
     const clave = `${i + 1}-${j + 1}`;

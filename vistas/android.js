@@ -4,7 +4,7 @@ import { permiteIlustraciones } from './arte.js';
 export const enApk = location.origin === 'https://appassets.androidplatform.net';
 export const accesoApk = `<button class="atajo descarga" type="button" aria-haspopup="dialog">
   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M9 16l5 5 9-10"/></svg>
-  <span>Umbral sin conexión<small>Disponible en este celular · Actualizaciones</small></span>
+  <span>Summa Imperialis sin conexión<small>Disponible en este celular · Actualizaciones</small></span>
 </button>`;
 let ilustraciones = true;
 let comprobando = false;
@@ -23,19 +23,19 @@ export async function estadoApk(buscar = false) {
       return;
     }
     const etiqueta = $('.descarga small');
-    if (etiqueta) etiqueta.textContent = nueva ? 'Nueva edición disponible · Abrir'
+    if (etiqueta) etiqueta.textContent = nueva ? 'Documentos recuperados · Abrir'
       : actual ? 'Edición ' + actual + ' en el celular · Actualizaciones' : 'Disponible en este celular · Actualizaciones';
     const panel = $('.ediciones');
     if (!panel) return;
     const mensajes = {
       buscando: 'Buscando actualizaciones…',
-      descargando: 'Guardando los cambios en este celular…',
+      descargando: 'Recuperando documentos en este celular…',
       actual: 'Ya tienes la última edición.',
       error: 'No se pudo completar la actualización. Puedes seguir leyendo sin conexión.',
       incompatible: 'Hay una versión que requiere un APK más reciente. Tu edición sigue disponible.',
-      inicio: 'Con Wi-Fi, Umbral busca novedades al abrir la aplicación.',
+      inicio: 'Con Wi-Fi, Summa Imperialis busca novedades al abrir la aplicación.',
     };
-    $('.estado-descarga', panel).textContent = nueva ? 'La nueva edición está lista. Se abrirá al reiniciar Umbral.' : mensajes[estado];
+    $('.estado-descarga', panel).textContent = nueva ? 'El Administratum ha recuperado nuevos documentos. La edición está lista. Se abrirá al reiniciar Summa Imperialis.' : mensajes[estado];
     $('.edicion', panel).textContent = actual ? 'Edición ' + actual : 'Edición incluida en el APK';
     const b = $('.comprobar', panel);
     b.disabled = estado === 'buscando' || estado === 'descargando';
@@ -60,8 +60,8 @@ export function iniciaApk() {
   document.addEventListener('click', e => {
     if (!e.target.closest('.descarga')) return;
     abre(`<div class="sin-red ediciones">
-      <h2 id="titulo-ventana" tabindex="-1">Umbral en tu celular</h2>
-      <p>Las lecturas, el mapa, las preguntas y el audio de El Cronista ya están guardados. Puedes usar Umbral en modo avión.</p>
+      <h2 id="titulo-ventana" tabindex="-1">Summa Imperialis en tu celular</h2>
+      <p>Las lecturas, el mapa, las preguntas y el audio de El Escriba ya están guardados. Puedes usar Summa Imperialis en modo avión.</p>
       <h3>Actualizaciones</h3>
       <p class="edicion"></p>
       <p class="estado-descarga" role="status">Consultando la edición…</p>

@@ -18,7 +18,7 @@ if (!existsSync(androidJar) || !existsSync(join(tools, 'lib', 'd8.jar'))) {
 }
 await mkdir(salida, { recursive: true });
 const tmp = await mkdtemp(join(salida, 'apk-'));
-const apk = join(salida, 'Umbral.apk');
+const apk = join(salida, 'Summa-Imperialis.apk');
 function ejecuta(programa, args, env = {}) {
   const r = spawnSync(programa, args, { cwd: tmp, windowsHide: true, stdio: 'inherit', env: { ...process.env, ...env } });
   if (r.error) throw r.error;
@@ -43,7 +43,7 @@ try {
   }
   await cp(join(fuente, 'res'), join(tmp, 'res'), { recursive: true });
   await mkdir(join(tmp, 'res', 'drawable-nodpi'));
-  await copyFile(join(proyecto, 'recursos/iconos/umbral-512.png'), join(tmp, 'res/drawable-nodpi/emblema.png'));
+  await copyFile(join(proyecto, 'recursos/iconos/summa-512.png'), join(tmp, 'res/drawable-nodpi/emblema.png'));
   ejecuta(herramienta('aapt2'), ['compile', '--dir', 'res', '-o', 'recursos.zip']);
   ejecuta(herramienta('aapt2'), ['link', '-o', 'app.apk', '-I', androidJar, '--manifest',
     join(fuente, 'AndroidManifest.xml'), 'recursos.zip']);
@@ -69,15 +69,15 @@ try {
     const pass = randomBytes(36).toString('base64url');
     ejecuta('keytool', ['-genkeypair', '-alias', 'umbral', '-keyalg', 'RSA', '-keysize', '3072',
       '-validity', '12000', '-storetype', 'PKCS12', '-keystore', almacen, '-storepass:env', 'UMBRAL_CLAVE',
-      '-dname', 'CN=Umbral, OU=Android'], { UMBRAL_CLAVE: pass });
+      '-dname', 'CN=Summa Imperialis, OU=Android'], { UMBRAL_CLAVE: pass });
     await writeFile(acceso, pass, { flag: 'wx', mode: 0o600 });
   }
   ejecuta('java', firmar('sign', '--ks', almacen, '--ks-key-alias', 'umbral',
-    '--ks-pass', 'env:UMBRAL_CLAVE', '--v4-signing-enabled', 'false', '--out', 'Umbral.apk', 'alineada.apk'),
+    '--ks-pass', 'env:UMBRAL_CLAVE', '--v4-signing-enabled', 'false', '--out', 'Summa-Imperialis.apk', 'alineada.apk'),
     { UMBRAL_CLAVE: await readFile(acceso, 'utf8') });
-  ejecuta('java', firmar('verify', '--verbose', 'Umbral.apk'));
-  ejecuta(herramienta('zipalign'), ['-c', '4', 'Umbral.apk']);
-  await copyFile(join(tmp, 'Umbral.apk'), apk);
+  ejecuta('java', firmar('verify', '--verbose', 'Summa-Imperialis.apk'));
+  ejecuta(herramienta('zipalign'), ['-c', '4', 'Summa-Imperialis.apk']);
+  await copyFile(join(tmp, 'Summa-Imperialis.apk'), apk);
   console.log(apk, '·', rutas.length, 'recursos sin conexión');
 } finally {
   const carpeta = await realpath(tmp);

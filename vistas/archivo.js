@@ -8,7 +8,7 @@ const tarjeta = f => `<li><a href="#archivo/${f.id}" data-ficha="${f.id}">${mini
 /** Todas las fichas, con buscador. Con `id` abre además esa ficha. */
 export function archivo({ panel }, { id }) {
   const coleccion = ['legiones', 'historia'].includes(id) ? id : 'todo';
-  panel.innerHTML = `<h2 tabindex="-1">Archivo</h2>
+  panel.innerHTML = `<p class="orden">Adeptus Administratum</p><h2 tabindex="-1">Archivo imperial</h2>
     <label class="busca"><span class="oculto">Buscar en el archivo</span><input type="search" placeholder="Busca en todo el archivo" autocomplete="off" enterkeyhint="search"></label>
     <nav class="colecciones" aria-label="Colecciones">
       ${[['todo', 'Todo'], ['legiones', 'Legiones'], ['historia', 'Historia imperial']].map(([k, nombre]) =>
@@ -30,13 +30,13 @@ export function archivo({ panel }, { id }) {
     }
     const grupo = (nombre, lista) => lista.length ? `<h3>${nombre}</h3><ul>${lista.map(tarjeta).join('')}</ul>` : '';
     if (!q) {
-      $('.cuantas', panel).textContent = `${fichas.length} fichas y ${escenasArchivo.length} escenas para buscar`;
+      $('.cuantas', panel).textContent = `${fichas.length} registros y ${escenasArchivo.length} escenas para buscar`;
       resultado.innerHTML = Object.entries(TIPOS).map(([tipo, nombre]) => grupo(nombre, fichas.filter(f => f.tipo === tipo))).join('');
       return;
     }
     const hay = buscar(fichas, q), escenas = buscar(escenasArchivo, q);
     $('.cuantas', panel).textContent = `${hay.length} ficha${hay.length === 1 ? '' : 's'} · ${escenas.length} escena${escenas.length === 1 ? '' : 's'} en todo el archivo`;
-    resultado.innerHTML = grupo('Fichas', hay) + grupo('Escenas del curso', escenas) || '<p>Prueba con otro nombre o con una sola palabra.</p>';
+    resultado.innerHTML = grupo('Registros', hay) + grupo('Escenas del curso', escenas) || '<p>Prueba con otro nombre o con una sola palabra.</p>';
   };
   let dejaDeObservar;
   const muestra = () => {

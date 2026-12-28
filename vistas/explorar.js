@@ -6,12 +6,12 @@ import { camara } from './camara.js';
 
 export function explorar({ panel }, { id, vuelta }) {
   panel.innerHTML = `
-    <div class="carta" aria-label="Mapa galáctico interactivo" role="group">
+    <div class="carta" aria-label="Carta de navegación imperial" role="group">
       <div class="disco" aria-hidden="true">
         <canvas></canvas>
         <svg viewBox="-12 -12 24 24" preserveAspectRatio="none"><polyline/></svg>
       </div>
-      <p class="escala">Mapa ilustrativo · Sin escala</p>
+      <p class="escala">Carta ilustrativa · Sin escala</p>
     </div>
     <div class="aumentos">
       <button type="button" aria-label="Alejar" title="Alejar (−)">−</button>
@@ -20,7 +20,7 @@ export function explorar({ panel }, { id, vuelta }) {
     </div>
     <div class="travesia">
       <div class="itinerario">
-        <label for="recorrido">Mapa galáctico</label>
+        <label for="recorrido">Carta de navegación</label>
         <select id="recorrido" aria-label="Ruta de exploración">${rutas.map((r, i) => `<option value="${i}">${r}</option>`).join('')}</select>
       </div>
       <div class="destino">
@@ -65,7 +65,7 @@ export function explorar({ panel }, { id, vuelta }) {
       <p class="relato">${d.texto}</p>
       <p class="referencias"><a class="termino" data-ficha="${ficha.id}" href="#archivo/${ficha.id}">Ficha · ${ficha.nombre}</a>
         ${d.epoca ? `<a class="termino" href="#epocas/${d.epoca}">Ver época</a>` : ''}</p>
-      <a class="boton viaje" href="#consulta/${d.id}">Leer escena ${d.escena} <small>· Tema ${NUMEROS[i]}</small> →</a>`;
+      <a class="boton viaje" href="#consulta/${d.id}">Leer escena ${d.escena} <small>· Volumen ${NUMEROS[i]}</small> →</a>`;
     history.replaceState({ ruta: +ruta.value }, '', '#explorar/' + d.id);
   }
   function filtra() {

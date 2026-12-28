@@ -27,7 +27,7 @@ const ENTRADA = {
 function rotulo(texto) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 400;
   const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '500 330px "Grenze Gotisch"';
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '550 210px "Grenze Gotisch"';
   x.fillText(texto, 512, 205, 1000);
   const uniforms = { ...comun, letras: { value: new THREE.CanvasTexture(c) }, ruido: { value: texturaRuido }, arde: { value: 0 } };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.586), new THREE.ShaderMaterial({
@@ -359,7 +359,7 @@ export async function crearEscena(lienzo, { temas, inicial = 0, calma = false, m
     /** Cruza el arco. Se cumple al llegar al mapa, o al saltarla. */
     entrada() {
       grabar(elegido, 'El lore de Warhammer 40.000');
-      letrero = rotulo('Umbral'); letrero.malla.position.set(0, 1.5, 0.12); nichos[elegido].g.add(letrero.malla);
+      letrero = rotulo('Summa Imperialis'); letrero.malla.position.set(0, 1.5, 0.12); nichos[elegido].g.add(letrero.malla);
       cortina(elegido, true); despierta = 0; tapa = 1;
       const aleja = vista.aspect < 1.25 ? 1.55 : 1; // en vertical, más atrás: si no, se corta el rótulo
       const curva = l => new THREE.CatmullRomCurve3(l.map(p => new THREE.Vector3(...p)), false, 'centripetal');

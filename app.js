@@ -7,6 +7,7 @@ import { $, calma } from './vistas/comun.js';
 import { altar, epocas, indice, mapa } from './vistas/mapa.js';
 import { explorar } from './vistas/explorar.js';
 import { lee, minuto, preguntas, resumen } from './vistas/tema.js';
+import { historiador } from './vistas/historiador.js';
 import { inicio } from './vistas/inicio.js';
 import { preparaDescarga, estadoDescarga } from './vistas/descarga.js';
 import { archivo } from './vistas/archivo.js';
@@ -39,7 +40,7 @@ const ctx = {
 const hecho = t => t.id in ctx.progreso.temas;
 let elegido = temaInicial(ctx.progreso, temas), porCelebrar = -1, visto = '', vista = null, descanso;
 let regreso = null;
-const secciones = { temas: indice, epocas, archivo, repaso, explorar };
+const secciones = { historiador, temas: indice, epocas, archivo, repaso, explorar };
 const paginas = { mapa, altar, ...secciones };
 
 // La dirección manda, y así funciona el botón de atrás: `#` es el mapa, `#tema` su arco, `#tema/2` su segunda escena,
@@ -75,6 +76,7 @@ function cuenta() {
     if (k === elegido) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   });
   for (const a of menu.children) if (a.hash === `#${modo}` || (modo === 'mapa' && a.classList.contains('inicio'))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  $('.perfil').setAttribute('aria-current', modo === 'historiador' ? 'page' : 'false');
   $('.toca').innerHTML = n ? `${n}<span class="oculto"> tarjetas para hoy</span>` : '';
   ctx.escena?.progreso(temas.map((t, k) => (hecho(t) && k !== porCelebrar ? 1 : 0)));
 }
@@ -112,7 +114,7 @@ function pinta() {
   if (l.modo === 'mapa') porCelebrar = -1;
   // Las secciones de lectura tapan la galaxia. Pausamos el dibujo tras la transición.
   clearTimeout(descanso);
-  const tapada = ['temas', 'archivo', 'repaso', 'explorar'].includes(l.modo);
+  const tapada = ['temas', 'archivo', 'repaso', 'explorar', 'historiador'].includes(l.modo);
   if (movil) escena?.pausa(tapada || lecturaMovil);
   else if (tapada) { escena?.mapa(); descanso = setTimeout(() => escena?.pausa(true), 2000); }
   else escena?.pausa(false);
@@ -175,7 +177,7 @@ async function abre() {
   document.body.classList.toggle('sin-3d', !ctx.escena);
   if (movil && ctx.escena) {
     $('.menu .inicio').href = $('.marca').href = '?movil';
-    $('.marca').ariaLabel = 'Umbral, volver al inicio';
+    $('.marca').ariaLabel = 'Summa Imperialis, volver al inicio';
   }
   const verEntrada = opciones.has('entrada') || (!movil && !lectura(ctx.progreso, temas[elegido]));
   if (ctx.escena && verEntrada && modo === 'mapa' && lugar().modo === 'mapa' && !calma) {

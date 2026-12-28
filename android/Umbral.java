@@ -35,7 +35,7 @@ public final class Umbral extends Activity {
                 }
             }));
         } catch (Exception e) {
-            Toast.makeText(this, "No se pudo abrir la edición de Umbral.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "No se pudo abrir la edición de Summa Imperialis.", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
