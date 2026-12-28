@@ -1,0 +1,36 @@
+# Compilaciones locales, SDK y repositorio de distribución de Sites
+/output/
+/sites/
+*.apk
+*.aab
+*.idsig
+*.tar
+
+# Claves y configuración local de Android
+.android/
+.gradle/
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+
+# Portadas anteriores al uso de Warhammer Community
+/recursos/arte/[0-9][0-9]-*.jpg
+
+# Entornos de desarrollo
+.claude/
+.codex/
+.idea/
+.vscode/
+.venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+Thumbs.db

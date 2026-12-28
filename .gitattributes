@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.woff2 binary
+
+# Conservar los bytes de la edición firmada original, incluidos los saltos mixtos.
+escena/objetos.js -text whitespace=cr-at-eol
+escena/taller.js -text whitespace=cr-at-eol
+
+# Mantener la licencia de la fuente tal como se distribuye.
+recursos/tipografia/OFL.txt -whitespace

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="fondo" cy=".62"><stop stop-color="#782d14"/><stop offset=".64" stop-color="#29120b"/><stop offset="1" stop-color="#0b0908"/></radialGradient>
+    <linearGradient id="oro" x2=".25" y2="1"><stop stop-color="#bd7530"/><stop offset=".38" stop-color="#ffdb8c"/><stop offset=".66" stop-color="#c18b44"/><stop offset="1" stop-color="#885023"/></linearGradient>
+    <linearGradient id="brasa" x2="0" y2="1"><stop stop-color="#fff1b3"/><stop offset=".45" stop-color="#ffad3b"/><stop offset="1" stop-color="#dc3512"/></linearGradient>
+    <path id="arco" d="M127 390V249Q127 160 256 78Q385 160 385 249V390"/>
+    <path id="luz" d="m0-28 5 23 15 5-15 5L0 28-5 5-20 0l15-5z"/>
+  </defs>
+  <path fill="url(#fondo)" d="M0 0h512v512H0z"/>
+  <g stroke="url(#oro)" fill="none">
+    <use href="#arco" stroke-width="22"/>
+    <path stroke-width="7" d="M155 377V250Q155 173 256 116Q357 173 357 250V377"/>
+    <path stroke-width="5" d="M100 353V244Q100 141 256 46Q412 141 412 244V353"/>
+  </g>
+  <path fill="url(#oro)" d="M108 375h67v20h-67zm229 0h67v20h-67zM103 244h68v13h-68zm238 0h68v13h-68z"/>
+  <g fill="#ffdf98"><use href="#luz" x="256" y="178"/><use href="#luz" x="101" y="159"/><use href="#luz" x="411" y="159"/></g>
+  <path fill="url(#brasa)" d="M256 391c-60-7-89-66-47-130-4 35 17 37 24 9 6-22 1-31 2-54 40 21 55 56 54 88 12-4 18-14 23-22 27 55 4 96-56 109"/>
+  <path fill="#ffe29b" d="M255 390q-36-13-21-53 7 19 14 14 10-12 5-39 52 45 2 78"/>
+</svg>

@@ -1,0 +1,22 @@
+{
+  "name": "Umbral · Warhammer 40.000",
+  "short_name": "Umbral",
+  "description": "Relatos, mapa galáctico y repasos breves en español.",
+  "lang": "es",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./?movil",
+  "display": "standalone",
+  "background_color": "#0b0908",
+  "theme_color": "#0b0908",
+  "icons": [
+    { "src": "recursos/iconos/umbral-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "recursos/iconos/umbral-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "recursos/iconos/umbral-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Un minuto de lore", "url": "./?movil#minuto" },
+    { "name": "Repaso breve", "url": "./?movil#repaso/breve" },
+    { "name": "Explorar la galaxia", "url": "./?movil#explorar" }
+  ]
+}

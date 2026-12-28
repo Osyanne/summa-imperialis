@@ -1,0 +1,86 @@
+import { destinos, rutas } from '../contenido/atlas.js';
+import { NUMEROS, temas } from '../contenido/temas.js';
+import { lamina } from './arte.js';
+import { $, archivo, arteFicha } from './comun.js';
+import { camara } from './camara.js';
+
+export function explorar({ panel }, { id, vuelta }) {
+  panel.innerHTML = `
+    <div class="carta" aria-label="Mapa galáctico interactivo" role="group">
+      <div class="disco" aria-hidden="true">
+        <canvas></canvas>
+        <svg viewBox="-12 -12 24 24" preserveAspectRatio="none"><polyline/></svg>
+      </div>
+      <p class="escala">Mapa ilustrativo · Sin escala</p>
+    </div>
+    <div class="aumentos">
+      <button type="button" aria-label="Alejar" title="Alejar (−)">−</button>
+      <button type="button" aria-label="Restablecer vista" title="Restablecer vista (0)"></button>
+      <button type="button" aria-label="Acercar" title="Acercar (+)">+</button>
+    </div>
+    <div class="travesia">
+      <div class="itinerario">
+        <label for="recorrido">Mapa galáctico</label>
+        <select id="recorrido" aria-label="Ruta de exploración">${rutas.map((r, i) => `<option value="${i}">${r}</option>`).join('')}</select>
+      </div>
+      <div class="destino">
+        <div class="cambio">
+          <button type="button" aria-label="Destino anterior">‹</button>
+          <select aria-label="Elegir destino"></select>
+          <button type="button" aria-label="Destino siguiente">›</button>
+        </div>
+        <article aria-live="polite"></article>
+      </div>
+      <a class="enlace regreso" href="#">← Volver a los arcos</a>
+    </div>`;
+
+  const carta = $('.carta', panel), ruta = $('#recorrido', panel), lista = $('.cambio select', panel);
+  const [antes, despues] = panel.querySelectorAll('.cambio button');
+  let actual = destinos.find(d => d.id === id) ?? destinos[0], visibles;
+  const marcas = destinos.map(d => {
+    const nodo = document.createElement('button');
+    nodo.type = 'button';
+    nodo.className = 'astro';
+    nodo.dataset.ruta = d.ruta;
+    nodo.innerHTML = `<i aria-hidden="true"></i><span>${d.nombre}</span>`;
+    nodo.onclick = () => elige(d);
+    nodo.onfocus = () => { if (nodo.matches(':focus-visible')) vista.enfoca(d.punto); };
+    carta.append(nodo);
+    return { nodo, punto: d.punto };
+  });
+  const vista = camara(carta, marcas, vuelta?.escala);
+
+  function elige(d) {
+    actual = d;
+    const i = temas.findIndex(t => t.id === d.tema);
+    const ficha = archivo.find(f => f.id === d.ficha);
+    lista.value = d.id;
+    marcas.forEach(({ nodo }, k) => {
+      if (destinos[k] === d) nodo.setAttribute('aria-current', 'location'); else nodo.removeAttribute('aria-current');
+    });
+    vista.enfoca(d.punto);
+    $('article', panel).innerHTML = `
+      ${lamina(arteFicha(ficha.id), 'grabado')}
+      <p class="orden">${rutas[d.ruta]}</p><h2 tabindex="-1">${d.nombre}</h2>
+      <p class="relato">${d.texto}</p>
+      <p class="referencias"><a class="termino" data-ficha="${ficha.id}" href="#archivo/${ficha.id}">Ficha · ${ficha.nombre}</a>
+        ${d.epoca ? `<a class="termino" href="#epocas/${d.epoca}">Ver época</a>` : ''}</p>
+      <a class="boton viaje" href="#consulta/${d.id}">Leer escena ${d.escena} <small>· Tema ${NUMEROS[i]}</small> →</a>`;
+    history.replaceState({ ruta: +ruta.value }, '', '#explorar/' + d.id);
+  }
+  function filtra() {
+    visibles = destinos.filter(d => !+ruta.value || d.ruta === +ruta.value);
+    marcas.forEach(({ nodo }, k) => { nodo.hidden = !visibles.includes(destinos[k]); });
+    $('.disco polyline', panel).setAttribute('points', +ruta.value ? visibles.map(d => d.punto.join(',')).join(' ') : '');
+    lista.innerHTML = visibles.map((d, k) => `<option value="${d.id}">${k + 1} / ${visibles.length} · ${d.nombre}</option>`).join('');
+    elige(visibles.includes(actual) ? actual : visibles[0]);
+  }
+  const mueve = lado => elige(visibles[(visibles.indexOf(actual) + lado + visibles.length) % visibles.length]);
+  antes.onclick = () => mueve(-1);
+  despues.onclick = () => mueve(1);
+  lista.onchange = () => elige(visibles[lista.selectedIndex]);
+  ruta.onchange = filtra;
+  if ((vuelta?.ruta ?? history.state?.ruta) === actual.ruta) ruta.value = actual.ruta;
+  filtra();
+  return { tecla: mueve, zoom: vista.tecla, salir: vista.salir, estado: () => ({ ruta: +ruta.value, escala: vista.escala }) };
+}

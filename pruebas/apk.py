@@ -1,0 +1,86 @@
+"""Comprueba el APK sin depender del SDK ni de un teléfono conectado."""
+import hashlib
+import json
+import mimetypes
+import re
+from pathlib import Path
+from urllib.parse import urlsplit
+from zipfile import ZipFile
+
+from playwright.sync_api import expect, sync_playwright
+
+RAIZ = Path(__file__).resolve().parents[1]
+ORIGEN = "https://appassets.androidplatform.net"
+URL = ORIGEN + "/index.html?movil"
+
+
+def prueba(z, navegador):
+    entradas = {e.orig_filename for e in z.infolist()}
+    assert {"assets/base.json", "assets/publica.der", "classes.dex", "AndroidManifest.xml"} <= entradas
+    base = json.loads(z.read("assets/base.json"))
+    assert not any(n.endswith((".pem", ".p12", ".jks")) for n in entradas)
+    for ruta, huella in base["archivos"].items():
+        recurso = "assets/sitio/" + ruta
+        assert recurso in entradas, recurso
+        assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
+    assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 64
+    fallos = []
+
+    def local(peticion):
+        r = peticion.request
+        if not r.url.startswith(ORIGEN + "/"):
+            return peticion.abort("internetdisconnected")
+        ruta = urlsplit(r.url).path[1:] or "index.html"
+        if ruta in ("__estado", "__buscar"):
+            return peticion.fulfill(json={"actual": base["edicion"], "nueva": False,
+                                         "estado": "error" if ruta == "__buscar" else "inicio"})
+        if ruta not in base["archivos"]:
+            fallos.append(ruta)
+            return peticion.abort()
+        datos = z.read("assets/sitio/" + ruta)
+        mime = "text/javascript" if ruta.endswith(".js") else mimetypes.guess_type(ruta)[0]
+        rango = re.fullmatch(r"bytes=(\d+)-(\d*)", r.headers.get("range", ""))
+        if rango and ruta.endswith(".mp3"):
+            inicio, fin = int(rango[1]), int(rango[2] or len(datos) - 1)
+            return peticion.fulfill(status=206, content_type="audio/mpeg", body=datos[inicio:fin + 1],
+                                    headers={"Accept-Ranges": "bytes",
+                                             "Content-Range": f"bytes {inicio}-{fin}/{len(datos)}"})
+        peticion.fulfill(content_type=mime, body=datos)
+
+    ctx = navegador.new_context(viewport={"width": 360, "height": 746}, is_mobile=True, has_touch=True,
+                                service_workers="block", reduced_motion="reduce")
+    ctx.route("**/*", local)
+    ctx.add_init_script("Object.defineProperty(navigator, 'onLine', {value:false});")
+    p = ctx.new_page()
+    p.on("pageerror", lambda e: fallos.append(str(e)))
+    v = p.locator
+    p.goto(URL)
+    expect(v(".siguiente img")).to_have_attribute("src", "recursos/arte/galaxia.jpg")
+    v(".descarga").tap()
+    v(".comprobar").tap()
+    expect(v(".estado-descarga")).to_contain_text("sin conexión")
+    v(".ventana form button").last.tap()
+    v(".siguiente .boton").first.tap()
+    v(".narrar").tap()
+    expect(v(".posicion-voz input")).to_be_enabled()
+    v(".posicion-voz input").fill("6")
+    p.wait_for_function("Number(document.querySelector('.posicion-voz input').value) > 6")
+    v("[data-cambia]:not(.discreto)").tap()
+    p.goto(URL + "#archivo/horus")
+    v(".etapas button").last.tap()
+    expect(v(".ventana .pasaje h3").last).to_be_in_viewport()
+    p.goto(URL + "#epocas/gran-sueno")
+    expect(v(".tiempo select option")).to_have_count(16)
+    p.goto(URL)
+    p.reload()
+    expect(v(".siguiente .subtitulo")).to_have_text("Un millón de mundos")
+    assert not fallos, fallos
+    print("APK validado. Inicio sin internet, audio, archivo, épocas y progreso verificados en Chrome.")
+    ctx.close()
+
+
+if __name__ == "__main__":
+    with ZipFile(RAIZ / "output/Umbral.apk") as z, sync_playwright() as p:
+        chrome = p.chromium.launch(channel="chrome")
+        prueba(z, chrome)
+        chrome.close()

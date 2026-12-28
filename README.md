@@ -1,0 +1,114 @@
+# Umbral
+
+[Abrir Umbral](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/) · [Descargar el APK](https://github.com/Osyanne/umbral-40k/releases/latest/download/Umbral.apk) · [Explorar las Legiones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo/legiones) · [Recorrer las épocas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#epocas)
+
+Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.000. Es un proyecto de aficionados, sin afiliación oficial. Los doce temas reúnen 70 escenas, 60 preguntas y un archivo de 94 entradas, con 16 paradas en la línea temporal.
+
+## Abrir la aplicación
+
+Con Git, Node.js y npm instalados, ejecuta estos comandos para abrir una copia local. El proyecto usa módulos ES y trae sus dependencias web.
+
+```sh
+git clone https://github.com/Osyanne/umbral-40k.git
+cd umbral-40k
+npm start
+```
+
+Abre [el mapa](http://127.0.0.1:8000/) o entra directamente en [Temas](http://127.0.0.1:8000/#temas). Para detener el servidor usa Ctrl+C.
+
+La aplicación usa módulos ES y funciona con un servidor HTTP local. Las fuentes tipográficas, Three.js, la carta galáctica, las texturas y las pistas ambientales están en `recursos/`. Algunas voces del navegador requieren conexión a internet.
+
+## Arte y procedencia
+
+Las escenas, los temas, las fichas y la carta de navegación muestran imágenes directamente desde [Warhammer Community](https://www.warhammer-community.com/). Toca una ilustración en la lectura, el mapa o una ficha para abrirla completa. Toca de nuevo para acercar un detalle y arrastra con el dedo para recorrerlo. El pie identifica lo que se ve y enlaza al artículo de origen. Algunas imágenes muestran la facción, el lugar o la época de la lectura.
+
+Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo solicita las imágenes cercanas a la vista. La descarga sin conexión de Umbral excluye esos archivos. Sin red o ante un fallo de carga se muestra la carta galáctica generada por `dibujaCarta` en `escena/carta.js`. Los arcos 3D comparten esa misma textura local.
+
+## Android
+
+### Aplicación instalada
+
+[Umbral.apk](https://github.com/Osyanne/umbral-40k/releases/latest/download/Umbral.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Umbral sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
+
+Al abrir la aplicación con Wi-Fi, Umbral consulta las publicaciones de este sitio. Comprueba la firma de la edición y descarga los archivos modificados. Si falla una descarga, se conserva la edición actual. Al terminar, la nueva edición se activa al reiniciar o pulsar **Abrir nueva edición**. Para buscar con datos móviles se necesita la búsqueda manual.
+
+Para nuevos contenidos y cambios de la interfaz web, ejecuta `npm run movil` y publica la carpeta de distribución como nueva versión del mismo sitio. Este comando prepara `edicion.json` y el inventario web. El teléfono solo verá las ediciones publicadas. Verifica en el teléfono que la edición coincida con la publicada. La web pública conserva su dirección y no distribuye el APK.
+
+Para cambiar el contenedor nativo, incrementa `versionCode` y `versionName` en `android/AndroidManifest.xml`, ejecuta `npm run apk` y `npm run test:apk`. El proyecto usa JDK 21 y Android SDK con Platform 36 y Build Tools 36.0.0 en `ANDROID_HOME` o `output/android-sdk`. Instala la nueva versión sobre la anterior con la misma firma para conservar el progreso. Los materiales de firma están en `~/.android/umbral`, fuera del proyecto. Conserva una copia privada de esa carpeta para cambiar de PC. Mantén las claves fuera del sitio y del APK.
+
+### Acceso desde Chrome
+
+Abre [Umbral en Android](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site) en Chrome o escanea el [código QR](docs/Umbral-Android.png). El sitio es público. La dirección `127.0.0.1` sirve para probar la app en el mismo equipo que ejecuta Node.
+
+1. Desde **Inicio**, pulsa **Umbral sin conexión**. Si aparece **Instalar Umbral**, úsalo. También puedes instalarla desde el [menú de Chrome](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=es-419).
+2. Abre Umbral y toca **Guardar sin conexión**. Mantén la aplicación abierta hasta que diga **Listo para usar sin conexión**. La descarga opcional ocupa unos 25 MB e incluye las grabaciones existentes. Las ilustraciones oficiales, los enlaces a las fuentes y las voces de navegador en línea necesitan conexión.
+3. Usa **Continuar** para retomar tu escena o pregunta. **Un minuto de lore** propone una lectura y una pregunta entre 60. Puedes terminar tras una o seguir con otra. **Repaso breve** aparece cuando hay tarjetas pendientes y permite revisar hasta tres.
+
+El móvil abre la vista ligera por defecto. **Explorar la galaxia** funciona en ella. Desde **Inicio**, entra en **Anillo 3D** para girar entre temas con el dedo o las flechas. En **Temas** puedes ver la introducción si permites las animaciones. En escritorio puedes probar [la portada de celular](http://127.0.0.1:8000/?movil).
+
+El anillo apunta a 30 fotogramas por segundo en móvil. **Equilibrado** conserva el resplandor. **Ahorro** baja la resolución y apaga el resplandor. **Alto** añade sombras y suavizado de bordes. La preferencia se guarda en `umbral.graficos`. Si el giro se ralentiza, la calidad puede disminuir durante esa visita. La reliquia se prepara al abrir el arco. El dibujo se pausa al leer, consultar el archivo, repasar, explorar la carta o cambiar de pestaña.
+
+Las respuestas breves viven en `umbral.minutos` dentro del progreso local y se guardan aparte de las notas, las tarjetas y los marcadores del curso. El progreso no se sincroniza entre la PC y el celular. **Quitar descarga** conserva el avance. Borrar los datos del sitio elimina tanto la copia como el progreso. Guarda la copia solo en un perfil de confianza.
+
+## Recorrido
+
+- En el **mapa**, arrastra el anillo, pulsa un número romano o usa ← y →. Abre el arco seleccionado para entrar en el cuadro. Puedes girar la reliquia con el ratón o el dedo.
+- [Explorar la galaxia](http://127.0.0.1:8000/#explorar) abre una carta ilustrativa con doce destinos. También puedes tocar el núcleo luminoso del mapa 3D. La posición de los pueblos es simbólica. Selecciona un punto, recorre una de las tres rutas con ← y → o elige un nombre de la lista. Arrastra para desplazarte y usa la rueda, dos dedos o las teclas + y − para ampliar y alejar. Pulsa el porcentaje o 0 para volver a la vista completa.
+- Cada destino enlaza con una escena y una ficha. Puedes compartir el enlace del lugar, por ejemplo [Cadia](http://127.0.0.1:8000/#explorar/cadia). La consulta conserva el marcador del curso. **Volver a la galaxia** y Escape recuperan el destino, la ruta y el aumento durante la visita.
+- **Profundizar** abre una lectura de texto sobre la escena. Si hay una predicción, el enlace aparece al resolverla. El archivo permite buscar en las fichas y las 70 escenas, consultar [las 18 Legiones](http://127.0.0.1:8000/#archivo/legiones) o seguir las 20 paradas de [Historia imperial](http://127.0.0.1:8000/#archivo/historia).
+- **Temas** muestra los doce cuadros, los marcadores de lectura y el último resultado. En equipos sin WebGL se activa la [vista ligera](http://127.0.0.1:8000/?ligero). Puedes elegirla también al pie del índice.
+- En los cuadros, ← y → cambian de escena. Escape cierra una ficha o sale del cuadro. Los nombres subrayados abren el **Archivo** y el botón **Fuentes** muestra las referencias.
+- **Legiones** reúne las historias de los 18 linajes conocidos. En cada ficha, los botones Origen, Legión, Herejía y Después saltan al pasaje correspondiente. Si abres una referencia, Anterior te devuelve al mismo párrafo.
+- **Épocas** recorre 16 momentos desde la Guerra en el Cielo. Toca el contador para elegir uno por nombre o usa las flechas. En escritorio, Seguir leyendo desplaza el texto sin mover la galaxia. En el celular, desliza la página.
+- Al terminar un cuestionario puedes **practicar los fallos** y releer las escenas correspondientes. La práctica libre conserva la nota del cuestionario y las fechas del repaso diario.
+- **Repaso** programa las tarjetas para el día siguiente. Los aciertos las espacian 3, 7, 16 y 35 días. Una respuesta fallida vuelve al día siguiente.
+
+El progreso se guarda en el navegador. Usa la misma dirección, puerto y perfil para recuperarlo. Si el navegador bloquea el almacenamiento, la aplicación avisa y mantiene el avance durante la sesión.
+
+## Sonido y narración
+
+Pulsa el altavoz junto a **Umbral** para activar el ambiente, ajustar el volumen o elegir la voz y su velocidad. El órgano y las brasas se mezclan según la vista. El fondo baja automáticamente durante la locución. Las preferencias se guardan por separado en `umbral.sonido`. Al volver a abrir la aplicación, el sonido espera a que interactúes con la página.
+
+**El Cronista** es la voz original de Umbral, creada con Sound. Abre **Sonido** desde el mapa para escuchar una muestra o entra en [la primera escena](http://127.0.0.1:8000/#galaxia-en-guerra/1). El selector de voz respeta una elección de navegador que hayas guardado anteriormente.
+
+La edición local incluye 30 lecturas completas, 24 fragmentos y 8 intervenciones tras responder una predicción. Las 16 escenas restantes conservan el texto. El botón **Escuchar fragmento** indica que la grabación es abreviada. Hay pequeñas variaciones de pronunciación entre grabaciones. Al responder, se escucha la explicación disponible sin repetir el principio. Puedes pausar, reanudar, arrastrar la barra de tiempo o cambiar la velocidad. **Narrar al cambiar de escena** inicia la lectura al avanzar. Al salir de la escena se cancela la narración.
+
+El selector conserva las voces en español del navegador. Las marcadas **En línea** envían el texto al servicio de voz del navegador. Las grabaciones de El Cronista se sirven desde el proyecto y funcionan sin voces instaladas. La vista ligera también incluye el lector.
+
+## Desarrollo
+
+Para probar la web basta con `npm start`. Para generar un APK propio desde una copia nueva, configura el SDK y ejecuta `npm run apk`. El resultado queda en `output/Umbral.apk`. En la primera compilación se crean las claves locales. Una compilación firmada con claves propias solo acepta ediciones firmadas con esas claves.
+
+El repositorio de GitHub guarda el código fuente. La distribución de Sites, el SDK y los materiales de firma quedan fuera de Git. Para continuar una publicación existente en otro equipo, recupera primero el proyecto de Sites y las claves originales desde una copia privada. Subir un cambio a GitHub por sí solo no actualiza los celulares.
+
+Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipografía [Grenze Gotisch](recursos/tipografia/OFL.txt). `herramientas/capas.py` se conserva como referencia histórica para las portadas antiguas. La aplicación actual usa la carta galáctica local y las ilustraciones remotas.
+
+| Tarea | Dónde trabajar |
+| --- | --- |
+| Cambiar rutas, entradas de teclado o transición entre vistas | `app.js`, `vistas/` |
+| Inicio en Android, lectura breve y descarga | `vistas/inicio.js`, `contenido/minutos.js`, `vistas/tema.js`, `vistas/descarga.js`, `umbral.webmanifest` |
+| Inventario público y audio sin conexión | `herramientas/distribucion.js`, `herramientas/offline.js`, `herramientas/servidor.js` |
+| APK, actualizaciones firmadas y modo sin conexión en Android | `android/`, `herramientas/apk.js`, `herramientas/ediciones.js`, `vistas/android.js` |
+| Cambiar la repetición espaciada, los marcadores o la búsqueda | `logica.js` |
+| Editar los perfiles de las Legiones, la historia imperial y los enlaces de Profundizar | `contenido/legiones.js`, `contenido/historia.js`, `contenido/lecturas.js` |
+| Editar los temas I a III o el orden del recorrido | `contenido/temas.js` |
+| Editar los temas IV a VI, VII a IX y X a XII con sus fichas y fuentes | `contenido/imperio.js`, `ejercitos.js`, `fronteras.js` |
+| Editar la cronología y los colores de la galaxia | `contenido/sucesos.js`, `escena/aspectos.js` |
+| Editar los destinos, las rutas y la proyección de la carta | `contenido/atlas.js`, `escena/carta.js`, `vistas/explorar.js` y `vistas/camara.js` |
+| Ajustar el lector, las voces y el ambiente | `vistas/cronista.js`, `vistas/locucion.js`, `vistas/sonido.js`, `vistas/ambiente.js` y `recursos/sonido/` |
+| Ajustar una ilustración, su encuadre o sus créditos | `contenido/portadas.js`, `contenido/fuentes.js` y `vistas/arte.js` |
+| Ajustar los modelos 3D | `escena/objetos.js`, `escena/reliquias-*.js` y `escena/taller.js` |
+
+La primera opción de cada pregunta es la correcta. La vista baraja las opciones al mostrarlas. Los enlaces internos tienen la forma `[[id-de-ficha|texto visible]]`. Conserva los identificadores al editar para mantener los marcadores, los enlaces y el repaso.
+
+Cada pista local usa el nombre `cronista-TEMA-ESCENA.mp3` con números desde 1. Las explicaciones añaden el sufijo `-r`. Al editar o reordenar escenas revisa la correspondencia de las grabaciones y las listas `fragmentos` y `soloTexto` de `vistas/cronista.js`. El servidor admite rangos de bytes para adelantar y retroceder el audio.
+
+`npm run movil` prepara la copia estática para Sites en `sites/umbral/dist`. El servidor local genera el mismo `sw.js` en cada petición. Los archivos que cambiaron se descargan al actualizar la copia. La versión anterior se conserva si la nueva descarga falla. Para probar la instalación y la descarga se necesita HTTPS o un servidor local en el propio dispositivo.
+
+## Pruebas
+
+- `npm test` ejecuta las pruebas de lógica y contenido con Node.js.
+- `npm run test:anillo` requiere Chrome con WebGL, Python y Playwright. Prueba un gesto táctil y una vuelta completa, los perfiles gráficos y la pausa al leer. Las mediciones corresponden al equipo que ejecuta Chrome con pantalla móvil emulada.
+- `npm run test:navegador` emula un celular táctil. Comprueba las miniaturas, el zoom, la vuelta a la ficha y el fallo de una imagen con respuestas simuladas del servidor de arte. Después guarda la copia, cierra la pestaña y la vuelve a abrir con la red desactivada. Comprueba el mapa, la búsqueda dentro de una pista, el marcador y los dos recorridos breves.
+- `npm run test:navegador` usa Python, Playwright y Google Chrome. Instala el módulo con `python -m pip install playwright` si hace falta. La prueba inicia su propio servidor en un puerto libre, recorre la carta, decodifica los MP3 y simula el motor de voz para comprobar la cola de lectura sin conexión. Con otro perfil temporal recorre los doce temas en vista ligera y simula el día siguiente para comprobar el repaso.
+- Para revisar la escena 3D, entra en el mapa, prueba el salto de la entrada y comprueba un arco, un cambio de escena y la vuelta desde el índice en formatos horizontal y vertical.
