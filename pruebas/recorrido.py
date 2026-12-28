@@ -457,6 +457,21 @@ def recorrido(pagina, url):
     print("Recorrido, marcadores, resultados, práctica, repaso, archivo y épocas verificados.")
 
 
+def cabecera_escritorio(navegador, url):
+    pagina = navegador.new_page(viewport={"width": 1366, "height": 768}, reduced_motion="reduce")
+    pagina.goto(url + "/?ligero#historiador/cadia")
+    expect(pagina.locator(".encargo h3")).to_have_text("El último parte de Cadia")
+    pagina.evaluate("document.fonts.ready")
+    for ancho in (1366, 1024, 690, 560, 390, 320):
+        pagina.set_viewport_size({"width": ancho, "height": 768})
+        cabecera = pagina.locator(".cabecera").bounding_box()
+        menu = pagina.locator(".menu").bounding_box()
+        assert cabecera["x"] + cabecera["width"] <= menu["x"], ancho
+    pagina.locator('.menu a[href="#epocas"]').click()
+    expect(pagina.locator(".tiempo")).to_be_visible()
+    pagina.close()
+
+
 if __name__ == "__main__":
     with subprocess.Popen(["node", "herramientas/servidor.js", "0"], cwd=RAIZ,
                           stdout=subprocess.PIPE, text=True) as servidor:
@@ -464,6 +479,7 @@ if __name__ == "__main__":
             direccion = servidor.stdout.readline().strip().split()[-1]
             with sync_playwright() as playwright:
                 navegador = playwright.chromium.launch(channel="chrome")
+                cabecera_escritorio(navegador, direccion)
                 visor(navegador, direccion)
                 cronicas(navegador, direccion)
                 movil(navegador, direccion)
