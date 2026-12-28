@@ -1,3 +1,4 @@
+import { aplicada, disponible as ofreceEdicion, version } from './novedades.js';
 import { $, abre } from './comun.js';
 import { enApk, accesoApk, iniciaApk, estadoApk } from './android.js';
 
@@ -24,11 +25,29 @@ export function estadoDescarga() {
   $('.como-instalar').hidden = instalada || !!instalador;
 }
 
-function sigue(trabajador) {
+let sustituir = false;
+async function recuerdaCopia() {
+  const copia = await caches.match('./__inventario__');
+  if (copia) aplicada('pwa-' + (copia.headers.get('X-Edicion-Summa') ?? version));
+  return !!copia;
+}
+
+function sigue(trabajador, actualizacion = false) {
   const cambio = () => {
+    if (trabajador.state === 'installed' && actualizacion) {
+      progreso = '';
+      estadoDescarga();
+      ofreceEdicion(() => {
+        sustituir = true;
+        trabajador.postMessage({ tipo: 'abrir-edicion' });
+        if (trabajador.state === 'activated' || trabajador.state === 'redundant') location.reload();
+      });
+      return;
+    }
     if (trabajador.state === 'activated') {
       guardado = true;
       progreso = error = '';
+      if (!actualizacion) recuerdaCopia().catch(() => {});
     } else if (trabajador.state === 'redundant') {
       progreso = '';
       error = 'No se completó la descarga. Comprueba la conexión y el espacio disponible.';
@@ -49,7 +68,7 @@ async function descargar() {
     const registro = await navigator.serviceWorker.register('./sw.js');
     const trabajador = registro.installing ?? registro.waiting ?? registro.active;
     if (!trabajador) throw new Error();
-    sigue(trabajador);
+    sigue(trabajador, !!registro.active && registro.active !== trabajador);
   } catch {
     progreso = '';
     error = 'No se pudo iniciar la descarga. Abre Summa Imperialis en Chrome con conexión y vuelve a intentarlo.';
@@ -95,19 +114,28 @@ export function preparaDescarga() {
   document.addEventListener('click', e => { if (e.target.closest('.descarga')) panel(); });
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; estadoDescarga(); });
   addEventListener('appinstalled', () => { instalador = null; estadoDescarga(); });
-  if (!disponible) return;
+  if (!disponible) return aplicada('web-' + version);
+  const controlAnterior = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('message', ({ data }) => {
     if (data?.tipo !== 'avance-umbral') return;
     progreso = 'Guardando · ' + Math.floor(100 * data.completados / data.total) + ' %';
     estadoDescarga();
   });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (sustituir) location.reload();
+    else if (controlAnterior && guardado) ofreceEdicion(() => location.reload());
+  });
   navigator.serviceWorker.getRegistration('./').then(async registro => {
-    if (!registro) return;
+    if (!registro) { aplicada('web-' + version); return; }
     const activa = registro.active?.scriptURL === new URL('sw.js', document.baseURI).href;
-    guardado = activa && !!(await caches.match('./__inventario__'));
-    if (registro.installing) sigue(registro.installing);
+    guardado = activa && await recuerdaCopia();
+    if (registro.waiting) sigue(registro.waiting, true);
+    if (registro.installing) sigue(registro.installing, activa);
     if (activa && !guardado && !registro.installing) await registro.unregister();
-    registro.onupdatefound = () => { if (registro.installing) sigue(registro.installing); };
+    registro.onupdatefound = () => { if (registro.installing) sigue(registro.installing, activa); };
+    if (guardado && !registro.waiting && !registro.installing && navigator.onLine) {
+      registro.update().catch(() => {}); // La copia local sigue disponible sin red.
+    }
     estadoDescarga();
   }).catch(() => {});
 }

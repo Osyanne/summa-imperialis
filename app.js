@@ -51,6 +51,7 @@ function lugar() {
   let hash;
   try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
   const [id, parte, faccion, referencia] = hash.split('/');
+  if (id === 'campana') return { modo: 'explorar', campana: true, legion: parte, batalla: faccion };
   if (id === 'atlas') return { modo: 'explorar', historico: true, id: parte, faccion, referencia };
   if (Object.hasOwn(secciones, id)) return { modo: id, id: parte };
   if (id === 'consulta') {

@@ -1,3 +1,4 @@
+import { fuentesCampana } from './campana.js';
 import { fuentesImperio } from './imperio.js';
 import { fuentesEjercitos } from './ejercitos.js';
 import { fuentesFronteras } from './fronteras.js';
@@ -13,6 +14,8 @@ const lex = (titulo, pagina) => ({
 });
 
 export const fuentes = {
+  ...fuentesCampana,
+  'hh-leales': oficial('Posición de las Legiones leales al inicio de la Herejía', '/en-gb/articles/qbwgpft8/loyalist-lore-where-were-the-legiones-astartes-as-the-horus-heresy-broke-out/'),
   'at-macragge': lex('La batalla de Macragge y su datación', 'Battle_of_Macragge'),
   'at-m41': lex('Campañas del milenio 41', '41st_millennium'),
   'at-bestia': lex('La Guerra de la Bestia', 'Waaagh%21_The_Beast'),

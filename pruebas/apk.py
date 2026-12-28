@@ -25,6 +25,8 @@ def prueba(z, navegador):
         assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
     assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 66
     fallos = []
+    estado = {"actual": base["edicion"], "base": base["edicion"], "aplicacion": "1.4",
+              "nueva": False, "estado": "inicio"}
 
     def local(peticion):
         r = peticion.request
@@ -32,8 +34,7 @@ def prueba(z, navegador):
             return peticion.abort("internetdisconnected")
         ruta = urlsplit(r.url).path[1:] or "index.html"
         if ruta in ("__estado", "__buscar"):
-            return peticion.fulfill(json={"actual": base["edicion"], "nueva": False,
-                                         "estado": "error" if ruta == "__buscar" else "inicio"})
+            return peticion.fulfill(json={**estado, "estado": "error" if ruta == "__buscar" else estado["estado"]})
         if ruta not in base["archivos"]:
             fallos.append(ruta)
             return peticion.abort()
@@ -119,6 +120,39 @@ def prueba(z, navegador):
     p.goto(URL)
     p.reload()
     expect(v(".siguiente .subtitulo")).to_have_text("Un millón de mundos")
+    expect(v(".novedad")).to_have_count(0)
+    v('.atajo[href="#campana"]').tap()
+    v(".campana .mandos-atlas select").select_option("sanguinius")
+    v(".paso-atlas select").select_option("eternidad")
+    expect(v(".parte-hh h5 a")).to_have_text("Sanguinius")
+    expect(v(".palacio")).to_be_visible()
+    nueva = base["edicion"] + 1
+    estado.update(nueva=True, proxima=nueva, estado="actual")
+    p.evaluate("dispatchEvent(new Event('umbral-edicion'))")
+    expect(v(".novedad .boton")).to_have_text("Actualizar ahora")
+    v(".novedad .enlace").tap()
+    expect(v(".novedad")).to_have_count(0)
+    expect(v(".paso-atlas select")).to_have_value("eternidad")
+    p.reload()
+    expect(v(".novedad .boton")).to_be_in_viewport()
+    estado.update(nueva=False, actual=nueva)
+    with p.expect_navigation():
+        v(".novedad .boton").tap()
+    expect(v(".novedad strong")).to_have_text(f"Edición {nueva} instalada")
+    expect(v(".paso-atlas select")).to_have_value("eternidad")
+    v(".novedad .boton").tap()
+    expect(v(".novedad")).to_have_count(0)
+    p.goto(URL + "#historiador/cadia")
+    p.reload()
+    expect(v(".refrendo .signatario")).to_have_text("Selene")
+    expect(v(".novedad")).to_have_count(0)
+    # Las versiones 1.2 y 1.3 carecen de los campos nuevos en /__estado.
+    estado.pop("aplicacion")
+    estado.pop("base")
+    estado.update(actual=nueva + 1)
+    p.reload()
+    expect(v(".novedad .boton")).to_have_text("Actualizar APK")
+    expect(v(".novedad .boton")).to_have_attribute("href", re.compile(r"^https://github.com/.*/Summa-Imperialis\.apk$"))
     assert not fallos, fallos
     print("APK validado. Inicio sin internet, encargo, firma, ascenso, audio, archivo, épocas y progreso verificados en Chrome.")
     ctx.close()

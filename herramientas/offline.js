@@ -34,13 +34,19 @@ async function precarga() {
   try {
     const tareas = await Promise.allSettled(Array.from({ length: 5 }, copia));
     if (tareas.some(t => t.status === 'rejected')) throw new Error('Descarga incompleta');
-    await cache.put(inventario, Response.json(archivos.map(a => [a.ruta, a.firma])));
+    await cache.put(inventario, Response.json(archivos.map(a => [a.ruta, a.firma]),
+      { headers: { 'X-Edicion-Summa': version } }));
   } catch (error) {
     await caches.delete(nombre);
     throw error;
   }
-  await self.skipWaiting();
+  // La primera descarga puede entrar enseguida. Una actualización espera la
+  // decisión del lector o a que cierre la última pestaña de la edición anterior.
+  if (!self.registration.active) await self.skipWaiting();
 }
+self.addEventListener('message', e => {
+  if (e.data?.tipo === 'abrir-edicion') e.waitUntil(self.skipWaiting());
+});
 self.addEventListener('install', e => e.waitUntil(precarga()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();

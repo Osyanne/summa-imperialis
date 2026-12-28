@@ -56,6 +56,7 @@ export function atlas({ panel, progreso, guarda }, lugar) {
     </div>
     <section class="bitacora">
       <div class="cab-atlas"><h2 tabindex="-1">Atlas histórico<small>Fronteras aproximadas</small></h2><a href="#explorar">Destinos →</a></div>
+      <a class="campana-enlace" href="#campana">Herejía de Horus <span>Seguir las 18 Legiones →</span></a>
       <article aria-live="polite"></article>
       <div class="claves-atlas"><span>Influencia</span><span>Incursión o ruta</span><span>Red dispersa</span></div>
       <p class="nota-atlas">Toca una zona para seguir a su facción. Las regiones pueden solaparse. El punteado fino señala criptas y las rayas, mundos aislados de Nihilus.</p>

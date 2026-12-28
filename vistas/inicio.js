@@ -50,6 +50,10 @@ export function inicio({ panel, progreso }) {
         <span>Un minuto de lore<small>${siguiente ? siguiente.escena.titulo : 'Volver a las lecturas'}</small></span>
         <b>${leidas} / ${minutos.length}</b>
       </a>
+      <a class="atajo" href="#campana">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3l6 3 14 17-2 2L6 10zM19 27l8-8M25 25l4 4M27 3l-6 3-5 6M12 16l-6 7 3 2 7-6M5 19l8 8M7 25l-4 4"/></svg>
+        <span>La Herejía de Horus<small>Campaña histórica · Sigue a las 18 Legiones</small></span>
+      </a>
       <a class="atajo" href="#reliquias">
         <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-28 16 16)"/><circle cx="16" cy="16" r="10"/><circle cx="27" cy="7" r="2"/></svg>
         <span>Vitrina de reliquias<small>12 piezas en 3D · Historia de cada objeto</small></span>

@@ -116,7 +116,7 @@ export function abreFicha(id, vuelta = false) {
     <p class="orden">${l ? 'Legión ' + l.numero + ' · ' + l.legion : 'Registro · ' + UNO[f.tipo]}${f.fecha ? `<span> · ${f.fecha}</span>` : ''}</p>
     <h2 id="titulo-ventana" tabindex="-1">${l?.nombre ?? f.nombre}</h2>${f.en === f.nombre ? '' : `<p class="en" lang="en">${f.en}</p>`}
     ${l ? `<p class="linaje">${l.en} · ${l.mundo}<br>En la Herejía · ${l.rebelde ? 'Con Horus' : 'Con el Emperador'}</p>` : ''}
-    ${l ? saltosLegion : ''}
+    ${l ? `<p class="sale"><a href="#campana/${l.id}">Seguir a la ${l.numero} en la Herejía →</a></p>` + saltosLegion : ''}
     ${relato(f)}
     ${siguiente ? `<p class="sigue-historia">${enlaceFicha(siguiente.id, 'Legión ' + siguiente.numero + ' · ' + siguiente.legion + ' →')}</p>` : ''}
     ${epoca && document.body.dataset.modo !== 'epocas' ? `<p class="sale"><a href="#epocas/${id}">Ver en Épocas · ${epoca.nombre} →</a></p>` : ''}

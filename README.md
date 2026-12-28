@@ -6,6 +6,16 @@ Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.0
 
 [Explorar la galaxia](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#explorar) · [Abrir la vitrina de reliquias](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#reliquias) · [Consultar pueblos y facciones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo)
 
+## Campaña de la Herejía de Horus
+
+[Empezar en Davin](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/davin) · [Comparar las once Legiones de Isstvan V](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/isstvan-v) · [Seguir a Sanguinius](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/sanguinius/eternidad)
+
+En **Inicio → La Herejía de Horus** hay 35 episodios y 107 partes de batalla. Usa la lista superior para seguir una de las 18 Legiones. El mapa une sus intervenciones y deja en punteado las siguientes. En la vista conjunta, toca un número romano para saltar al informe de esa Legión. El informe separa las acciones de los combatientes y las de su primarca, incluso cuando está en otro frente o ya ha muerto.
+
+En los últimos siete episodios se abre un esquema del asedio. **Ver galaxia** recupera la vista de conjunto. La selección combina campañas simultáneas en un orden de lectura. Las líneas incluyen destacamentos y las distancias son ilustrativas. Cada episodio enlaza sus fuentes.
+
+La ruta `#campana/primarca/episodio` permite compartir un punto concreto. La entrada `#campana` recupera la última selección del progreso local.
+
 ## Atlas histórico
 
 [Comparar el Imperium de Ullanor con el de la Gran Fisura](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#atlas/gran-fisura/imperium/ullanor) · [Seguir las flotas tiránidas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#atlas/macragge/tiranidos)
@@ -48,15 +58,15 @@ Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo s
 
 ### Aplicación instalada
 
-El APK 1.3 incluye el atlas para usarlo desde el primer inicio sin red. Si ya tienes la versión 1.2 puedes recibir el atlas al conectarte por Wi-Fi. Conserva tus datos y evita desinstalarla. La dirección web y el identificador del paquete siguen siendo los mismos para mantener el progreso y las actualizaciones.
+El APK 1.4 incluye el atlas, la campaña y las lecturas ampliadas desde el primer inicio sin red. Las versiones 1.2 y 1.3 pueden recibir estas lecturas por Wi-Fi y ofrecer el enlace **Actualizar APK** al estrenarlas. Instala el APK sobre el anterior para conservar tus datos. La dirección web y el identificador del paquete siguen siendo los mismos.
 
 [Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Summa Imperialis sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
 
-Al abrir la aplicación con Wi-Fi, Summa Imperialis consulta las publicaciones de este sitio. Comprueba la firma de la edición y descarga los archivos modificados. Si falla una descarga, se conserva la edición actual. Al terminar, la nueva edición se activa al reiniciar o pulsar **Abrir nueva edición**. Para buscar con datos móviles se necesita la búsqueda manual.
+Al abrir o reanudar la aplicación con Wi-Fi, Summa Imperialis consulta las publicaciones de este sitio. Comprueba la firma de la edición y descarga los archivos modificados. Si falla una descarga, se conserva la edición actual. Una vez lista, elige **Actualizar ahora** o **Más tarde**. Puedes seguir leyendo y abrirla desde **Summa Imperialis sin conexión** o al reiniciar la aplicación. Un aviso confirma el cambio una sola vez. La búsqueda con datos móviles es manual. El navegador con copia sin conexión también permite abrir la nueva edición o aplazarla.
 
 Para nuevos contenidos y cambios de la interfaz web, ejecuta `npm run movil` y publica la carpeta de distribución como nueva versión del mismo sitio. Este comando prepara `edicion.json` y el inventario web. El teléfono solo verá las ediciones publicadas. Verifica en el teléfono que la edición coincida con la publicada. La web pública conserva su dirección y no distribuye el APK.
 
-Para cambiar el contenedor nativo, incrementa `versionCode` y `versionName` en `android/AndroidManifest.xml`, ejecuta `npm run apk` y `npm run test:apk`. El proyecto usa JDK 21 y Android SDK con Platform 36 y Build Tools 36.0.0 en `ANDROID_HOME` o `output/android-sdk`. Instala la nueva versión sobre la anterior con la misma firma para conservar el progreso. Los materiales de firma están en `~/.android/umbral`, fuera del proyecto. Conserva una copia privada de esa carpeta para cambiar de PC. Mantén las claves fuera del sitio y del APK.
+Para cambiar el contenedor nativo, incrementa `versionCode` y `versionName` en `android/AndroidManifest.xml` y actualiza `version` en `vistas/novedades.js`. Ejecuta `npm run movil`, `npm run apk` y `npm run test:apk`. El proyecto usa JDK 21 y Android SDK con Platform 36 y Build Tools 36.0.0 en `ANDROID_HOME` o `output/android-sdk`. Instala la nueva versión sobre la anterior con la misma firma para conservar el progreso. Los materiales de firma están en `~/.android/umbral`, fuera del proyecto. Conserva una copia privada de esa carpeta para cambiar de PC. Mantén las claves fuera del sitio y del APK.
 
 ### Acceso desde Chrome
 
@@ -77,7 +87,7 @@ Las respuestas breves viven en `umbral.minutos` dentro del progreso local y se g
 - En la [vitrina](http://127.0.0.1:8000/#reliquias) toca un número romano para descubrir el dato exclusivo de cada pieza. Arrastra la reliquia para girarla o usa las flechas del teclado con el foco en el objeto. Cada pieza simbólica enlaza su fuente y el volumen correspondiente.
 - [Carta de navegación](http://127.0.0.1:8000/#explorar) abre una carta ilustrativa con doce destinos. Cada informe incluye dos párrafos de contexto, fuentes y una sugerencia para seguir el viaje. La posición de los pueblos es simbólica. Selecciona un punto, recorre una de las tres rutas con ← y → o elige un nombre de la lista. Arrastra para desplazarte y usa la rueda, dos dedos o las teclas + y − para ampliar y alejar. Pulsa el porcentaje o 0 para volver a la vista completa.
 - Cada destino enlaza con una escena y una ficha. Puedes compartir el enlace del lugar, por ejemplo [Cadia](http://127.0.0.1:8000/#explorar/cadia). La consulta conserva el marcador del curso. **Volver a la galaxia** y Escape recuperan el destino, la ruta y el aumento durante la visita.
-- Cada una de las 70 escenas incluye dos párrafos nuevos. En las escenas con una predicción se muestran al responder. Las lecturas de un minuto conservan el formato corto.
+- Las 70 escenas de los doce volúmenes tienen de tres a cinco párrafos de contexto después de la introducción. La extensión varía según el tema. En las escenas con una predicción aparecen al responder. Las lecturas de un minuto conservan el formato corto.
 - El **Archivo imperial** agrupa facciones, aliados y figuras por pueblo. La búsqueda abarca todas las colecciones y las ampliaciones de las escenas.
 - **Profundizar** abre una lectura de texto sobre la escena. Si hay una predicción, el enlace aparece al resolverla. El archivo permite buscar en las fichas y las 70 escenas, consultar [las 18 Legiones](http://127.0.0.1:8000/#archivo/legiones) o seguir las 20 paradas de [Historia imperial](http://127.0.0.1:8000/#archivo/historia).
 - **Volúmenes** muestra los doce cuadros, los marcadores de lectura y el último resultado. Al pie del índice se accede al mapa, la vitrina y la apertura.
@@ -112,7 +122,8 @@ Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipograf
 | Cambiar rutas, entradas de teclado o transición entre vistas | `app.js`, `vistas/` |
 | Inicio en Android, lectura breve y descarga | `vistas/inicio.js`, `contenido/minutos.js`, `vistas/tema.js`, `vistas/descarga.js`, `umbral.webmanifest` |
 | Inventario público y audio sin conexión | `herramientas/distribucion.js`, `herramientas/offline.js`, `herramientas/servidor.js` |
-| APK, actualizaciones firmadas y modo sin conexión en Android | `android/`, `herramientas/apk.js`, `herramientas/ediciones.js`, `vistas/android.js` |
+| APK, actualizaciones firmadas y modo sin conexión en Android | `android/`, `herramientas/apk.js`, `herramientas/ediciones.js`, `vistas/android.js`, `vistas/novedades.js` |
+| Añadir episodios, intervenciones y rutas de la Herejía | `contenido/campana.js` y `vistas/campana.js` |
 | Editar los seis encargos, la firma y los rangos | `contenido/encargos.js`, `vistas/historiador.js` y `logica.js` |
 | Cambiar la repetición espaciada, los marcadores o la búsqueda | `logica.js` |
 | Editar los perfiles de las Legiones, la historia imperial y los enlaces de Profundizar | `contenido/legiones.js`, `contenido/historia.js`, `contenido/lecturas.js` |

@@ -110,7 +110,7 @@ export function epocas({ panel, escena }, { id }) {
       </div>
       <p class="notas">
         ${escena ? '<button type="button" class="enlace sigue-epoca" hidden></button>' : ''}
-        ${botonNotas(s)}<a class="enlace" href="#atlas/${s.id}">Ver en el atlas</a>${sale ? `<a class="enlace" href="#${temas[sale.tema].id}/${sale.escena + 1}">Leerlo en el volumen ${NUMEROS[sale.tema]}</a>` : ''}</p>`;
+        ${botonNotas(s)}${['herejia','asedio-terra'].includes(s.id) ? `<a class="enlace" href="#campana/todas/${s.id === 'herejia' ? 'isstvan-iii' : 'solar'}">Seguir la campaña</a>` : ''}<a class="enlace" href="#atlas/${s.id}">Ver en el atlas</a>${sale ? `<a class="enlace" href="#${temas[sale.tema].id}/${sale.escena + 1}">Leerlo en el volumen ${NUMEROS[sale.tema]}</a>` : ''}</p>`;
     $('[data-notas]', panel).onclick = () => abreNotas(s, s.nombre);
     if (escena) {
       const cuerpo = $('.cuerpo', panel);

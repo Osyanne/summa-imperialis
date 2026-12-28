@@ -90,6 +90,11 @@ export function lee(ctx, { i, n, consulta }) {
       ${e.adivina ? `<h3 class="adivina">${e.adivina.pregunta}</h3>${falta ? opciones(e.adivina.opciones) : `<div class="cuenta"><p class="veredicto">${intento === e.adivina.opciones[0] ? `${sello()}Lo has adivinado.` : `No fue eso, sino esto: ${e.adivina.opciones[0].toLowerCase()}.`}</p><p>${prosa(e.adivina.cuenta)}</p></div>`}` : ''}</div>
       <div class="acciones"><a class="boton discreto" href="#${id}${n > 1 ? `/${n - 1}` : ''}" data-cambia>Atrás</a>${falta ? '' : `${botonNotas(e)}<a class="boton" href="#${id}/${ultima ? 'preguntas' : n + 1}" data-cambia>${ultima ? 'Preguntas' : 'Seguir'}</a>`}</div>`;
     if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', pasajes(e) + profundizar(i, n));
+    if (!falta && id === 'herejia-de-horus') {
+      const batalla = ['davin','prospero','isstvan-iii','isstvan-v','solar','espiritu'][n-1];
+      $('.cuerpo', panel).insertAdjacentHTML('beforeend',
+        `<p><a class="enlace" href="#campana/todas/${batalla}">Ver en la campaña de la Herejía →</a></p>`);
+    }
     if (consulta) {
       const pendiente = temas[temaInicial(ctx.progreso, temas)], l = lectura(ctx.progreso, pendiente);
       const seguir = l ? `<a class="boton" href="#${pendiente.id}/${l.paso}">Retomar curso</a>` : `<a class="boton" href="#${id}">Ver volumen</a>`;

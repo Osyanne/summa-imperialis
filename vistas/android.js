@@ -1,3 +1,4 @@
+import { apk, aplicada, disponible, version } from './novedades.js';
 import { $, abre } from './comun.js';
 import { permiteIlustraciones } from './arte.js';
 
@@ -8,25 +9,27 @@ export const accesoApk = `<button class="atajo descarga" type="button" aria-hasp
 </button>`;
 let ilustraciones = true;
 let comprobando = false;
-let enUso = false;
+let repetir = false;
+let manualPendiente = false;
 
 export async function estadoApk(buscar = false) {
-  if (comprobando) return;
+  if (comprobando) { repetir = true; manualPendiente ||= buscar; return; }
   comprobando = true;
   try {
     const r = await fetch(buscar ? '/__buscar' : '/__estado', { cache: 'no-store' });
-    const { actual, nueva, estado } = await r.json();
-    // Al arrancar se puede estrenar la edición en Inicio. Una lectura en curso
-    // se mantiene intacta hasta que el lector decida abrir la actualización.
-    if (nueva && !enUso && !location.hash && !document.hidden && !$('dialog[open]')) {
-      location.reload();
-      return;
-    }
+    const { actual, nueva, estado, base, proxima, aplicacion, actualizado } = await r.json();
+    // Un APK anterior a 1.4 ya entiende las ediciones, pero no comunica su versión.
+    const renovarApk = !aplicacion || aplicacion.localeCompare(version, 'es', { numeric: true }) < 0;
+    if (nueva) disponible(() => location.reload(), proxima);
+    else if (actual && estado !== 'descargando') aplicada('android-' + actual, {
+      anterior: actualizado || base == null || actual > base, renovarApk, numero: actual,
+    });
     const etiqueta = $('.descarga small');
     if (etiqueta) etiqueta.textContent = nueva ? 'Documentos recuperados · Abrir'
       : actual ? 'Edición ' + actual + ' en el celular · Actualizaciones' : 'Disponible en este celular · Actualizaciones';
     const panel = $('.ediciones');
     if (!panel) return;
+    $('.version-apk', panel).hidden = !renovarApk;
     const mensajes = {
       buscando: 'Buscando actualizaciones…',
       descargando: 'Recuperando documentos en este celular…',
@@ -47,15 +50,18 @@ export async function estadoApk(buscar = false) {
     if (mensaje) mensaje.textContent = 'No se pudo consultar el estado. El contenido de este celular sigue disponible.';
   } finally {
     comprobando = false;
+    if (repetir) {
+      const manual = manualPendiente;
+      repetir = manualPendiente = false;
+      estadoApk(manual);
+    }
   }
 }
 
 export function iniciaApk() {
   try { ilustraciones = localStorage.getItem('umbral.ilustraciones') !== 'no'; } catch { /* Sesión privada. */ }
   permiteIlustraciones(ilustraciones);
-  for (const tipo of ['pointerdown', 'keydown', 'scroll']) {
-    addEventListener(tipo, () => { enUso = true; }, { once: true, capture: true, passive: true });
-  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) estadoApk(); });
   addEventListener('umbral-edicion', () => estadoApk());
   document.addEventListener('click', e => {
     if (!e.target.closest('.descarga')) return;
@@ -67,6 +73,7 @@ export function iniciaApk() {
       <p class="estado-descarga" role="status">Consultando la edición…</p>
       <button class="boton comprobar" type="button" disabled>Buscar actualizaciones</button>
       <p class="privado">Al abrir con Wi-Fi se guardan solo los cambios. La búsqueda manual también puede usar datos móviles.</p>
+      <p class="version-apk" hidden><a class="enlace" href="${apk}">Actualizar APK a ${version} ↗</a></p>
       <h3>Ilustraciones</h3>
       <label class="interruptor"><input type="checkbox" id="arte-en-linea"> Cargar imágenes de internet</label>
       <p class="privado">Sin conexión o con esta opción desactivada verás la carta galáctica. Los enlaces externos necesitan internet.</p>

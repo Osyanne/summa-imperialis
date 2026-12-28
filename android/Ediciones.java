@@ -5,7 +5,7 @@ import android.content.res.AssetManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.os.SystemClock;
+import android.content.pm.PackageInfo;
 import android.util.Base64;
 import org.json.JSONObject;
 
@@ -31,9 +31,10 @@ final class Ediciones {
     private final Runnable aviso;
     private final AtomicBoolean ocupada = new AtomicBoolean();
     private final Edicion base;
+    private final String aplicacion;
     private volatile Edicion actual, lista;
     private volatile String estado = "inicio";
-    private long ultimaConsulta;
+    private final boolean actualizado;
 
     private static final class Edicion {
         final int numero;
@@ -54,6 +55,9 @@ final class Ediciones {
 
     Ediciones(Context contexto, Runnable notificar) throws Exception {
         aviso = notificar;
+        PackageInfo paquete = contexto.getPackageManager().getPackageInfo(contexto.getPackageName(), 0);
+        aplicacion = paquete.versionName;
+        actualizado = paquete.lastUpdateTime > paquete.firstInstallTime;
         redes = contexto.getSystemService(ConnectivityManager.class);
         apk = contexto.getAssets();
         carpeta = contexto.getDir("ediciones", Context.MODE_PRIVATE);
@@ -111,6 +115,9 @@ final class Ediciones {
     String estado() {
         int enUso = actual.numero;
         return "{\"actual\":" + enUso + ",\"nueva\":" + (lista.numero > enUso)
+              + ",\"base\":" + base.numero + ",\"proxima\":" + lista.numero
+              + ",\"aplicacion\":" + JSONObject.quote(aplicacion)
+              + ",\"actualizado\":" + actualizado
               + ",\"estado\":" + JSONObject.quote(estado) + "}";
     }
 
@@ -186,9 +193,7 @@ final class Ediciones {
     }
 
     synchronized void busca(boolean manual) {
-        long ahora = SystemClock.elapsedRealtime();
-        if (ocupada.get() || lista.numero > actual.numero
-                || (!manual && ultimaConsulta != 0 && ahora - ultimaConsulta < 600000)) return;
+        if (ocupada.get() || lista.numero > actual.numero) return;
         Network red = redes.getActiveNetwork();
         NetworkCapabilities caps = red == null ? null : redes.getNetworkCapabilities(red);
         if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
@@ -197,7 +202,6 @@ final class Ediciones {
         }
         // Fijar la red impide que una descarga automática salte a datos móviles.
         if (!manual && !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) return;
-        ultimaConsulta = ahora;
         ocupada.set(true);
         estado = "buscando";
         new Thread(() -> {

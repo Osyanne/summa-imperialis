@@ -5,8 +5,10 @@ import { lamina } from './arte.js';
 import { $, archivo, arteFicha, botonNotas, abreNotas } from './comun.js';
 import { camara } from './camara.js';
 import { atlas } from './atlas.js';
+import { campana } from './campana.js';
 
 export function explorar(ctx, lugar) {
+  if (lugar.campana) return campana(ctx, lugar);
   if (lugar.historico) return atlas(ctx, lugar);
   const { panel, progreso, guarda } = ctx, { id, vuelta } = lugar;
   panel.innerHTML = `

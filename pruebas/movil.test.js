@@ -7,6 +7,12 @@ import { marcarLectura } from '../logica.js';
 import { distribucion, publico } from '../herramientas/distribucion.js';
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { firmaEdicion, inventario } from '../herramientas/ediciones.js';
+import { version } from '../vistas/novedades.js';
+
+test('el aviso de actualización ofrece la misma versión que el APK', async () => {
+  const manifiesto = await readFile(new URL('../android/AndroidManifest.xml', import.meta.url), 'utf8');
+  assert.ok(manifiesto.includes('android:versionName="' + version + '"'));
+});
 
 test('el índice firmado de Android incluye solo recursos de lectura y la portada original', async () => {
   const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
@@ -56,6 +62,7 @@ test('el instalador incluye los iconos, las escenas, el atlas y todo el audio, s
     assert.equal(png.readUInt32BE(16) + 'x' + png.readUInt32BE(20), icono.sizes);
   }
   for (const ruta of ['index.html', 'vistas/inicio.js', 'contenido/minutos.js', 'contenido/legiones.js',
+    'contenido/campana.js', 'vistas/campana.js', 'vistas/novedades.js',
     'contenido/historia.js', 'contenido/lecturas.js', 'escena/carta.js', 'contenido/frentes.js',
     'contenido/eras.js', 'escena/fronteras.js', 'vistas/atlas.js', 'recursos/three/three.core.js']) {
     assert.ok(rutas.includes(ruta));

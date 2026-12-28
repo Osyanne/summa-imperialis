@@ -1377,3 +1377,74 @@ option { color: var(--hueso); background: #191311; }
   .acceso-atlas, .al-atlas { font-size: 1.06rem; gap: .25rem; }
   .acceso-atlas span, .al-atlas span { font-size: .76rem; }
 }
+
+/* Los avisos no interrumpen una lectura ni sustituyen la ficha abierta. */
+.novedad {
+  position: fixed; z-index: 12; bottom: calc(var(--pie, 0px) + 1rem); right: var(--margen);
+  width: min(25rem, calc(100% - 2 * var(--margen))); padding: 1rem 1.18rem 1.05rem;
+  border: 1px solid #bc894a; border-left: 3px solid #ecb66a; background: linear-gradient(120deg,#351b10,#130d0b 68%);
+  box-shadow: 0 .45rem 2.6rem #000c; font-size: .95rem; line-height: 1.38; text-align: left;
+  max-height: 72dvh; overflow: auto;
+}
+.novedad strong { display: block; font: 600 1.6rem/1.1 var(--rotulos); color: #ffdb9f; margin-bottom: .35rem; }
+.novedad .acciones { justify-content: flex-start; gap: .7rem 1rem; margin-top: .72rem; }
+.novedad .boton { padding: .6rem .95rem; font-size: 1.13rem; }
+body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[open]) .novedad { display:none; }
+.version-apk { margin: .86rem 0; }
+
+/* Herejía de Horus. El encuadre y los controles táctiles son los del atlas. */
+.bitacora .campana-enlace, .volver-atlas {
+  display: flex; align-items: center; justify-content: space-between; gap: .4rem;
+  background: linear-gradient(110deg,#361b12,#191110); border: 1px solid #956238;
+  padding: .64rem; color: #ffdaa0; font: 500 1.19rem/1.1 var(--rotulos); text-decoration: none;
+}
+.bitacora .campana-enlace { margin-top: .74rem; flex-wrap: wrap; }
+.campana-enlace span { font-size: 1rem; }
+.campana { --marcha: #ffd180; }
+.campana.horus, .campana .rebelde { --marcha: #ff8973; --tinta: var(--marcha); }
+.campana.emperador, .campana .leal { --marcha: #86d8ff; --tinta: var(--marcha); }
+.campana .volver-atlas { padding-inline: .9rem; align-self: stretch; }
+.marcha .lineas path { stroke: var(--marcha); stroke-width: .064; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.marcha .lineas .pendiente { stroke-dasharray: .15 .21; opacity: .63; }
+.marcha.palacio .disco canvas.lista { opacity: .22; }
+.historica .frente-hh {
+  --tono: var(--marcha); width: 1.68rem; height: 1.68rem; color: var(--marcha);
+  border-radius: 50%; transition-property: none;
+}
+.historica .frente-hh i { width: .55rem; height: .55rem; box-shadow: 0 0 .3rem #000; }
+.frente-hh:not([aria-current]) i::before { inset: -.28rem; opacity: .6; }
+.frente-hh:not([aria-current]):not(.visto) i { background: #140c0d; border: 1px solid; }
+.historica .frente-hh[aria-current] i { background: white; box-shadow: 0 0 .8rem .32rem #f78135; }
+.historica .frente-hh[aria-current] i::after { inset: -.86rem; }
+.historica .frente-hh:not(:hover,:focus-visible,[aria-current]) span { clip-path: inset(50%); pointer-events: none; }
+.historica .frente-hh[aria-current] span { clip-path: none; }
+.historica .frente-hh span { pointer-events: none; font-size: 1.13rem; }
+.historica.compacto .frente-hh span { font-size: 1rem; }
+.campana .paso-atlas select { max-width: 29rem; }
+.campana .cab-atlas h2 { font-size: 1.72rem; }
+.campana .teatro { display: block; color: #c8a476; margin: 0 0 .67rem; font: .9rem/1.2 Georgia,serif; }
+.campana .bandos { order: initial; }
+.campana .bandos button { min-width: 2.6rem; min-height: 2.55rem; font: 1rem Georgia,serif; }
+.campana .bandos button::before { display: none; }
+.campana .parte-hh { margin: 1.15rem 0; padding-top: .72rem; border-top: 1px solid #5d4638; }
+.parte-hh > small { font: .76rem Georgia,serif; color: var(--marcha); letter-spacing: .07em; text-transform: uppercase; }
+.parte-hh h4 { font: 600 1.56rem/1.1 var(--rotulos); color: var(--marcha); margin: .24rem 0 .56rem; }
+.parte-hh h5 { margin: .85rem 0 .55rem; display: flex; align-items: baseline; gap: .72rem; flex-wrap: wrap; }
+.parte-hh h5 small { font: italic .92rem Georgia,serif; color: #e1c6a4; }
+.parte-hh button.enlace { margin-top: .86rem; }
+.campana .parte-hh h5 a { font-size: 1.36rem; color: #ffe2b3; }
+.campana .ir-mando { display: block; margin: .35rem 0 0; min-height: 2.35rem; color: var(--marcha); }
+.campana .nota-atlas { margin-top: 1rem; }
+@media (max-width: 52rem) {
+  .bitacora .campana-enlace { margin-top: .45rem; padding-block: .48rem; }
+  .campana .paso-atlas select { font-size: 1.12rem; }
+  .campana .cab-atlas h2 { font-size: 1.42rem; }
+  .campana .mandos-atlas select { font-size: 1.08rem; }
+}
+@media (max-height: 33rem) and (orientation: landscape) {
+  .campana .volver-atlas { padding-block: .14rem; }
+}
+
+.historica:not(.compacto) .frente-hh.proximo-hh span { clip-path: none; font-size: .94rem; color: var(--marcha); }
+.campana .cab-atlas { gap: .45rem; }
+.campana .todos { font-size: 1.03rem; }

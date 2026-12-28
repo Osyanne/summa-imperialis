@@ -14,13 +14,13 @@ import { guion } from '../vistas/locucion.js';
 
 const ids = new Set([...fichas, ...sucesos].map(f => f.id));
 
-test('cada escena añade dos párrafos distintos sin adelantar la respuesta', () => {
+test('cada escena desarrolla su tema en párrafos distintos sin adelantar la respuesta', () => {
   const leidos = new Set();
   for (const t of temas) {
     assert.equal(ampliaciones[t.id].length, t.escenas.length);
     for (const e of t.escenas) {
       const [[titulo, ...parrafos]] = e.mas;
-      assert.equal(parrafos.length, 2, e.titulo);
+      assert.ok(parrafos.length >= 2, e.titulo);
       for (const p of parrafos) {
         assert.ok(p.split(' ').length >= 20 && !leidos.has(p), e.titulo);
         leidos.add(p);

@@ -345,6 +345,59 @@ def atlas_historico(navegador, url):
     print("Atlas histórico, comparación, hitos, filtros, reproducción, zoom y 21 fechas en cuatro pantallas verificados.")
 
 
+def campana(navegador, url):
+    p = navegador.new_page(viewport={"width": 390, "height": 844}, is_mobile=True,
+                           has_touch=True, reduced_motion="reduce")
+    errores = []
+    p.on("pageerror", lambda e: errores.append(str(e)))
+    arte_local(p)
+    v = p.locator
+    p.goto(url + "/?movil#atlas/herejia")
+    v(".campana-enlace").tap()
+    filtro = v(".campana .mandos-atlas select")
+    paso = v(".paso-atlas select")
+    expect(filtro.locator("optgroup option")).to_have_count(18)
+    todos = paso.locator("option").count()
+    assert todos >= 35
+    for opcion in filtro.locator("optgroup option").all():
+        legion = opcion.get_attribute("value")
+        filtro.select_option(legion)
+        expect(v(".parte-hh")).to_have_count(1)
+        expect(v(".parte-hh h5 a")).to_have_attribute("data-ficha", legion)
+        paso.select_option(index=0)
+        expect(v(".paso-atlas button").first).to_be_disabled()
+        v(".paso-atlas button").last.tap()
+        expect(v(".reloj-atlas input")).to_have_value("1")
+        assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    v(".cab-atlas .todos").tap()
+    expect(paso.locator("option")).to_have_count(todos)
+    paso.select_option("isstvan-v")
+    expect(v(".parte-hh")).to_have_count(11)
+    v("[data-parte=ferrus]").tap()
+    v("[data-seguir=ferrus]").tap()
+    expect(paso).to_have_value("isstvan-v")
+    v(".ir-mando").tap()
+    expect(v(".parte-hh h5 a")).to_be_in_viewport()
+    v(".parte-hh h5 a").tap()
+    expect(v(".ventana h2")).to_contain_text("Ferrus")
+    v(".ventana form button").last.tap()
+    filtro.select_option("sanguinius")
+    paso.select_option("eternidad")
+    expect(v(".palacio")).to_be_visible()
+    v(".localizar").tap()
+    expect(v(".palacio")).to_have_count(0)
+    v(".localizar").tap()
+    expect(v(".palacio")).to_be_visible()
+    p.goto(url + "/?movil#campana")
+    p.reload()
+    expect(paso).to_have_value("eternidad")
+    expect(filtro).to_have_value("sanguinius")
+    v(".bitacora [data-notas]").tap()
+    expect(v(".ventana a[href^='https://']").first).to_be_visible()
+    assert not errores, errores
+    p.close()
+
+
 def explorar_y_escuchar(pagina, url):
     arte_local(pagina)
     errores = []
@@ -562,6 +615,7 @@ if __name__ == "__main__":
             with sync_playwright() as playwright:
                 navegador = playwright.chromium.launch(channel="chrome")
                 atlas_historico(navegador, direccion)
+                campana(navegador, direccion)
                 cabecera_escritorio(navegador, direccion)
                 visor(navegador, direccion)
                 cronicas(navegador, direccion)
