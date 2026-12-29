@@ -63,14 +63,15 @@ export function terreno(legiones) {
       <circle cx="500" cy="500" r="385"/>
     </g>
     ${bastion}
-    <g class="maniobras"></g>
   </svg>
+  <svg class="maniobras" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
   <span class="fuerte">Bastión de Horus</span>
   <div class="sectores" aria-hidden="true"><span>Ignis</span><span>Malleus</span><span>Umbral</span></div>
   <div class="alertas" aria-hidden="true"></div>
-  ${legiones.map(l => `<button type="button" class="unidad" data-unidad="${l.id}" title="${l.legion} · ${l.nombre}" aria-label="${l.numero} · ${l.nombre} · ${l.legion}">
+  <div class="formaciones">${legiones.map(l => `<button type="button" class="unidad" data-unidad="${l.id}" title="${l.legion} · ${l.nombre}" aria-label="${l.numero} · ${l.nombre} · ${l.legion}">
     <b>${l.numero}</b><span>${l.id === 'alpharius' ? 'Alfa' : l.id === 'curze' ? 'Curze' : l.id === 'corax' ? 'Corax' : l.nombre.split(' ')[0]}</span>
-  </button>`).join('')}`;
+  </button>`).join('')}</div>
+  <div class="trazadores" aria-hidden="true"></div>`;
 }
 
 const choque = (x,y,tipo) => `<i class="${tipo}" style="left:${x}%;top:${y}%"></i>`;
@@ -88,22 +89,28 @@ export function despliega(plano, fase, legiones, duracion) {
   plano.dataset.fase = id;
   plano.querySelector('.alertas').innerHTML = efectos[id] ?? '';
   const relevo = fase.desembarco ? `<path d="M80 862L207 800H283L314 775H686L717 800H793L920 862" fill="none" stroke="${tinta[fase.traicion ? 'rojo' : 'oro']}" stroke-width="11" opacity=".8" stroke-dasharray="23 7"/>` : '';
+  const luces = [];
   plano.querySelector('.maniobras').innerHTML = relevo + salidas[id].map(([origen,x,y]) => {
     const [a,b] = partes[origen], c = color.get(origen);
-    const d = `M${a*10} ${b*10}Q${a*5+x*5+(y-b)*1.7} ${b*5+y*5-(x-a)*1.7} ${x*10} ${y*10}`;
+    const cx = (a+x)/2 + (y-b)*.17, cy = (b+y)/2 - (x-a)*.17;
+    const d = `M${a*10} ${b*10}Q${cx*10} ${cy*10} ${x*10} ${y*10}`;
+    // El pulso pasa por el centro de la curva cuadrática sin repintar el SVG.
+    luces.push(`<i style="--inicio:${a}cqw,${b}cqh;--medio:${(a+2*cx+x)/4}cqw,${(b+2*cy+y)/4}cqh;--fin:${x}cqw,${y}cqh"></i>`);
     return `<g fill="none" stroke="${tinta[c]}" stroke-width="8"><path d="${d}" stroke-width="16" opacity=".17"/>
-      <path class="avance" d="${d}" pathLength="1" stroke-dasharray="1" marker-end="url(#flecha-${c})"/>
-      <path class="trazador" d="${d}" pathLength="1" stroke-dasharray=".1 1" stroke-linecap="round"/></g>`;
+      <path d="${d}" marker-end="url(#flecha-${c})"/></g>`;
   }).join('');
+  plano.querySelector('.trazadores').innerHTML = luces.join('');
   for (const b of plano.querySelectorAll('.unidad')) {
     const clave = b.dataset.unidad, [x,y] = partes[clave];
-    const anterior = b.style.transform;
-    b.dataset.color = color.get(clave);
+    if (b.dataset.color !== color.get(clave)) b.dataset.color = color.get(clave);
     b.classList.toggle('baja', id === 'dispersion' && ['vulkan','ferrus'].includes(clave));
-    const destino = `translate(${x}cqw,${y}cqh) translate(-50%, -50%)`;
-    b.style.transform = destino;
-    // Solo once transformaciones de compositor, sin bucles JS ni canvas por cuadro.
-    if (anterior && duracion) b.animate([{ transform: anterior }, { transform: destino }],
-      { duration: duracion, easing: 'cubic-bezier(.32,.05,.18,1)' });
+    // Una transición CSS también se dispararía al girar el móvil. Solo
+    // desplazamos las fichas que se hayan movido entre dos fases.
+    const anterior = b.style.transform;
+    b.style.transform = `translate(${x}cqw,${y}cqh) translate(-50%, -50%)`;
+    if (anterior && duracion && anterior !== b.style.transform) {
+      b.animate([{ transform: anterior }, { transform: b.style.transform }],
+        { duration: duracion, easing: 'cubic-bezier(.32,.05,.18,1)' });
+    }
   }
 }

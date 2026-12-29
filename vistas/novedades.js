@@ -56,6 +56,6 @@ export function aplicada(id, { anterior = false, renovarApk = false, numero } = 
   if (!previa && !anterior) return; // Una instalación nueva no es una actualización.
   muestra(numero ? 'Edición ' + numero + ' instalada' : 'Summa Imperialis se actualizó',
     renovarApk ? 'El contenido ya está al día. También puedes actualizar la aplicación de Android a la versión ' + version + ' desde GitHub.'
-      : 'Sigue la emboscada de Isstvan V en el nuevo mapa táctico y consulta a cada primarca en las siete fases de la batalla.',
+      : 'El mapa de Isstvan V cambia de fase con menos tirones en Android. Toca una insignia para seguir a su primarca durante las siete fases.',
     renovarApk ? 'Actualizar APK' : 'Ver la emboscada', renovarApk ? apk : '#tactica/isstvan-v', false);
 }

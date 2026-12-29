@@ -61,8 +61,52 @@ export function tactica({ panel, progreso }, lugar) {
   const plano = ver('.urgall'), texto = ver('.bitacora'), lista = ver('.partes-tacticos');
   const select = ver('.perspectiva select'), play = ver('.reproduce');
   const pasos = [...panel.querySelectorAll('.secuencia button')];
+  // El orden de batalla no cambia. Conservar las fichas evita reconstruir
+  // los once botones, sus nombres y sus enlaces al cambiar de fase.
+  lista.innerHTML = grupos.map(([titulo, grupo]) =>
+    `<h4 tabindex="-1">${titulo}</h4>${grupo.map(l =>
+      `<section class="accion-mando">
+        <button type="button" data-seleccion="${l.id}">${l.numero} · ${l.nombre}<span>Seguir ↑</span></button>
+        <small>${l.legion}</small><p></p>
+      </section>`).join('')}`).join('');
+  const partes = [...lista.querySelectorAll('[data-seleccion]')].map(b => [b.dataset.seleccion, $('p',b.parentElement)]);
   const hoja = informeMovil(panel, pausa);
   const ultima = () => n === fases.length - 1;
+
+  // En WebView, repartir la preparación de las fichas antes de la maniobra
+  // evita crear once capas a la vez. En reposo vuelven a compartir una.
+  const unidades = [...plano.querySelectorAll('.unidad')];
+  let preparacion, reposo;
+  function preparaMovimiento() {
+    if (!hoja || calma || ultima()) return;
+    const ahora = fases[n].partes, despues = fases[n+1].partes;
+    const pendientes = unidades.filter(b => {
+      const id = b.dataset.unidad;
+      return ahora[id][0] !== despues[id][0] || ahora[id][1] !== despues[id][1];
+    });
+    const restante = reloj.effect.getTiming().duration - reloj.currentTime;
+    function prepara() {
+      pendientes.pop().style.willChange = 'transform';
+      if (pendientes.length) preparacion = setTimeout(prepara, 110);
+    }
+    if (pendientes.length) preparacion = setTimeout(prepara, Math.max(0, restante - pendientes.length*110 - 260));
+  }
+  function liberaMovimiento() {
+    clearTimeout(preparacion);
+    clearTimeout(reposo);
+    const activas = unidades.filter(b => b.style.willChange);
+    if (!reproduciendo) {
+      // La última animación conserva su capa por sí misma. No despertar
+      // el mapa con temporizadores una vez terminada la reproducción.
+      for (const b of activas) b.style.removeProperty('will-change');
+      return;
+    }
+    function libera() {
+      activas.pop().style.removeProperty('will-change');
+      if (activas.length) reposo = setTimeout(libera, 110);
+    }
+    if (activas.length) reposo = setTimeout(libera, 1950);
+  }
 
   function identifica() {
     plano.classList.toggle('en-curso', reproduciendo);
@@ -76,6 +120,7 @@ export function tactica({ panel, progreso }, lugar) {
     if (!reproduciendo) return;
     reproduciendo = false;
     reloj.pause();
+    liberaMovimiento();
     identifica();
   }
 
@@ -87,6 +132,7 @@ export function tactica({ panel, progreso }, lugar) {
         [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration: n ? 12000 : 6500, fill:'forwards'});
       reloj.onfinish = () => { if (reproduciendo) cambia(n + 1); };
     } else reloj.play();
+    preparaMovimiento();
     identifica();
   }
   play.onclick = () => {
@@ -98,12 +144,14 @@ export function tactica({ panel, progreso }, lugar) {
     else cuenta();
   };
 
-  function perspectiva() {
+  function perspectiva(cambiaMando = false) {
     const fase = fases[n];
     const duda = elegido?.id === 'alpharius';
-    select.value = elegido?.id ?? '';
-    for (const b of plano.querySelectorAll('.unidad')) {
-      b.setAttribute('aria-pressed', b.dataset.unidad === elegido?.id);
+    if (cambiaMando) {
+      select.value = elegido?.id ?? '';
+      for (const b of plano.querySelectorAll('.unidad')) {
+        b.setAttribute('aria-pressed', b.dataset.unidad === elegido?.id);
+      }
     }
     ver('.version-parte').innerHTML = elegido ?
       `<p>${fase.partes[elegido.id][2]}</p>
@@ -111,15 +159,15 @@ export function tactica({ panel, progreso }, lugar) {
        ${duda ? '<small>El signo XX representa a la Legión. La identidad de cada gemelo es incierta.</small>' : ''}
        <h4>${fase.titulo}</h4><p>${fase.resumen}</p>` :
       `<p>${fase.resumen}</p><p>${fase.detalle}</p>`;
-    texto.scrollTop = 0;
     history.replaceState(null,'', ruta + '/' + fase.id + (elegido ? '/' + elegido.id : ''));
   }
 
   function sigue(id) {
     pausa();
     elegido = porId(id);
+    texto.scrollTop = 0;
     hoja?.plegar();
-    perspectiva();
+    perspectiva(true);
   }
   plano.onclick = e => {
     const marca = e.target.closest('[data-unidad]');
@@ -143,11 +191,13 @@ export function tactica({ panel, progreso }, lugar) {
 
   function cambia(i) {
     if (!fases[i]) return;
+    const inicial = !plano.dataset.fase;
+    if (!inicial && !reproduciendo) texto.scrollTop = 0;
     if (reloj) { reloj.onfinish = null; reloj.cancel(); reloj = null; }
     n = i;
     const f = fases[n];
     if (ultima()) reproduciendo = false;
-    for (const a of plano.getAnimations({subtree:true})) a.cancel();
+    liberaMovimiento();
     despliega(plano, f, mandos, calma ? 0 : reproduciendo ? 1800 : 740);
     ver('.claves').innerHTML = `<span>3 leales</span><span>${f.traicion ? 8 : 4} con Horus</span>${f.traicion ?
       (ultima() ? '<strong>Tras la batalla</strong>' : '<strong>Cerco cerrado</strong>') : '<span>4 de relevo</span>'}`;
@@ -159,13 +209,8 @@ export function tactica({ panel, progreso }, lugar) {
     });
     ver('.previa').disabled = !n;
     ver('.proxima').disabled = ultima();
-    lista.innerHTML = grupos.map(([titulo, grupo]) =>
-      `<h4 tabindex="-1">${titulo}</h4>${grupo.map(l =>
-        `<section class="accion-mando">
-          <button type="button" data-seleccion="${l.id}">${l.numero} · ${l.nombre}<span>Seguir ↑</span></button>
-          <small>${l.legion}</small><p>${f.partes[l.id][2]}</p>
-        </section>`).join('')}`).join('');
-    perspectiva();
+    for (const [id,p] of partes) p.textContent = f.partes[id][2];
+    perspectiva(inicial);
     if (reproduciendo) cuenta(); else identifica();
   }
 
@@ -197,6 +242,8 @@ export function tactica({ panel, progreso }, lugar) {
     volver, tecla: paso => salta(n+paso),
     salir() {
       eventos.abort();
+      clearTimeout(preparacion);
+      clearTimeout(reposo);
       if (reloj) { reloj.onfinish = null; reloj.cancel(); }
       hoja?.salir();
     },

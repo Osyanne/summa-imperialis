@@ -1854,14 +1854,17 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
     url("recursos/texturas/urgall.jpg") center/100% 100%, #201813;
   box-shadow: inset 0 0 3rem .25rem #080405cd;
 }
-.urgall::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
+.relieve, .maniobras, .alertas, .trazadores { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* La bengala cambia el tinte junto con las flechas. El relieve y la muralla
+   permanecen en la capa de fondo durante las siete fases. */
+.urgall .maniobras {
+  transform: translateZ(0);
   background: linear-gradient(#c53a222d 26%,transparent 39%, #3694ce1a 64%, transparent 75%, #ad77382e);
 }
-.urgall:is([data-fase="bengala"],[data-fase="duelos"],[data-fase="dispersion"])::before {
+.urgall:is([data-fase="bengala"],[data-fase="duelos"],[data-fase="dispersion"]) .maniobras {
   background: linear-gradient(#ca29152e,transparent 48%, #ce2d112e 82%);
 }
-.relieve, .alertas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.urgall .formaciones { position: absolute; inset: 0; transform: translateZ(0); }
 .fuerte, .sectores {
   position: absolute; font: clamp(.65rem,2.7cqmin,1rem)/1 Georgia,serif;
   color: #ffe2ab; letter-spacing: .14em; text-transform: uppercase; text-align: center;
@@ -1902,7 +1905,7 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
 }
 .unidad[aria-pressed="true"] { z-index: 1; }
 .unidad[aria-pressed="true"]::after, .unidad:focus-visible::after { opacity: 1; }
-.unidad.baja::before { filter: grayscale(1); }
+.unidad.baja::before { --base: #524840; --color: #c6bcb1; }
 .unidad.baja::after {
   opacity: 1; border: none; border-radius: 0; height: 2px; background: #ffe2b4; rotate: -38deg;
 }
@@ -1956,29 +1959,30 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
 }
 .alertas .descarga-iv { width: 39cqmin; }
 .alertas .perdida { width: 27cqmin; background: radial-gradient(#130e0b,#000a 23%, transparent 70%); }
-.urgall .trazador { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .urgall.en-curso .trazador {
-    display: inline; stroke: #fff4c4; stroke-dashoffset: .12;
+  .urgall.en-curso .trazadores i {
+    position: absolute; top: -.19rem; left: -.19rem; opacity: 0;
+    width: .38rem; height: .38rem; border-radius: 50%; background: #fff4c4;
+    box-shadow: 0 0 .34rem #ffedbd;
     animation: pulso-avance 2.3s ease-in-out infinite;
   }
-  .urgall.en-curso .maniobras g:nth-of-type(even) .trazador { animation-delay: .3s; }
-  .urgall.en-curso[data-fase="bengala"] .trazador { animation-delay: 1.2s; }
-  .urgall .avance { animation: traza .94s ease-out; }
+  .urgall.en-curso .trazadores i:nth-child(even) { animation-delay: .3s; }
+  .urgall.en-curso[data-fase="bengala"] .trazadores i { animation-delay: 1.2s; }
   .alertas .bengala { animation: senal-roja 2.8s ease-out; }
   .alertas .impacto, .alertas .descarga-iv { animation: fuego-urgall 1.5s .64s both; }
   .alertas .impacto:nth-child(2n) { animation-delay: 1s; }
   .alertas .duelo { animation: combate 1s .5s both; }
   .unidad[aria-pressed="true"]::after { animation: apunta .56s ease-out; }
-  .urgall[data-fase="bengala"] .avance { animation-delay: .7s; animation-fill-mode: backwards; }
 }
 @keyframes senal-roja { 0% { scale: .2; opacity: 0; } 24% { scale: 1.8; opacity: 1; } 100% { scale: 1; } }
 @keyframes fuego-urgall { 0% { scale: 0; } 30% { scale: 1.55; } 100% { scale: 1; opacity: .77; } }
 @keyframes combate { from { scale: .2; rotate: 90deg; } }
 @keyframes pulso-avance {
-  0% { stroke-dashoffset: .12; opacity: 0; }
-  36% { opacity: 1; }
-  86%,100% { stroke-dashoffset: -1; opacity: 0; }
+  0% { transform: translate3d(var(--inicio),0); }
+  29% { opacity: 0; }
+  43% { transform: translate3d(var(--medio),0); }
+  52% { opacity: 1; }
+  86%,100% { transform: translate3d(var(--fin),0); opacity: 0; }
 }
 @keyframes apunta { from { scale: 1.36; rotate: -45deg; } }
 
@@ -2049,6 +2053,10 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
 .movil .transporte h3 { font-size: clamp(1.2rem,5.75vw,1.5rem); }
 .movil .transporte small { font-size: clamp(.69rem,3.35vw,.82rem); }
 .movil .tactica .informe-movil .bitacora { padding: 0 var(--margen) 2.6rem; line-height: 1.43; }
+.movil .tactica .accion-mando { content-visibility: auto; contain-intrinsic-block-size: auto 12rem; }
+.movil .tactica .unidad::before {
+  box-shadow: 0 0 0 2px #0a0706, inset 0 0 0 2px #120c09;
+}
 .movil .tactica .perspectiva { background: #140f0f; padding-block: .27rem; margin: 0 0 .1rem; }
 .movil .tactica .barra-informe { height: 2.6rem; }
 .movil .tactica.holomesa:not(.deslizando) .informe-movil .bitacora {
