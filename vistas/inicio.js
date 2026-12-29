@@ -61,6 +61,10 @@ export function inicio({ panel, progreso, movil }) {
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3l6 3 14 17-2 2L6 10zM19 27l8-8M25 25l4 4M27 3l-6 3-5 6M12 16l-6 7 3 2 7-6M5 19l8 8M7 25l-4 4"/></svg>
         <span>La Herejía de Horus<small>Campaña histórica · Sigue a las 18 Legiones</small></span>
       </a>
+      <a class="atajo" href="#tactica/isstvan-v">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 1v7M16 24v7M1 16h7M24 16h7M11 12l10 4-10 5z"/></svg>
+        <span>La emboscada de Isstvan V<small>Mapa táctico animado · 7 fases</small></span>
+      </a>
       <a class="atajo" href="#reliquias">
         <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="15" ry="6" transform="rotate(-28 16 16)"/><circle cx="16" cy="16" r="10"/><circle cx="27" cy="7" r="2"/></svg>
         <span>Vitrina de reliquias<small>12 piezas en 3D · Historia de cada objeto</small></span>

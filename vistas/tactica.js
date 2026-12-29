@@ -1,0 +1,204 @@
+import { batallas } from '../contenido/campana.js';
+import { fases, fuentes, refuerzos } from '../contenido/isstvan.js';
+import { $, abre, calma, notas } from './comun.js';
+import { informeMovil } from './informe.js';
+import { despliega, terreno } from './urgall.js';
+
+const ruta = '#tactica/isstvan-v';
+const mandos = batallas.find(b => b.id === 'isstvan-v').fuerzas.map(f => f.legion);
+const porId = id => mandos.find(l => l.id === id);
+const grupos = [
+  ['Primera oleada', mandos.filter(l => !l.rebelde)],
+  ['Defensas de Horus', mandos.filter(l => l.rebelde && !refuerzos.includes(l.id))],
+  ['Segunda oleada', refuerzos.map(porId)],
+];
+const botones = {
+  iniciar: ['Reproducir batalla', 'M8 5L20 12 8 19Z'],
+  pausar: ['Pausar batalla', 'M7 5V19H10V5ZM14 5V19H17V5Z'],
+  repetir: ['Repetir batalla', 'M3 4V12H11L8 9A6 6 0 1 1 7 15H4A9 9 0 1 0 6 7Z'],
+};
+
+export function tactica({ panel, progreso }, lugar) {
+  let n = Math.max(0, fases.findIndex(f => f.id === lugar.fase));
+  let elegido = porId(lugar.mando), reproduciendo = false, reloj;
+  const origen = progreso.campana;
+  const filtro = origen?.batalla === 'isstvan-v' && porId(origen.legion) ? origen.legion : 'todas';
+  const volver = '#campana/' + filtro + '/isstvan-v';
+  panel.classList.add('tactica');
+  panel.innerHTML = `
+    <div class="cab-urgall">
+      <a href="${volver}">‹ Campaña</a>
+      <h2 tabindex="-1">Isstvan V<small>Depresión de Urgall</small></h2>
+      <button type="button" aria-haspopup="dialog">Fuentes</button>
+    </div>
+    <section class="campo" aria-label="Mapa táctico de Isstvan V">
+      <div class="urgall">${terreno(mandos)}</div>
+      <div class="claves"></div>
+    </section>
+    <div class="control-batalla" role="group" aria-label="Reproducción de la batalla">
+      <div class="secuencia">${fases.map((f,i) =>
+        `<button type="button" aria-label="Fase ${i+1}. ${f.titulo}" title="${f.titulo}"><i></i></button>`).join('')}</div>
+      <div class="transporte">
+        <button class="reproduce" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+        <button class="previa" type="button" aria-label="Fase anterior">‹</button>
+        <div aria-live="polite" aria-atomic="true"><small></small><h3></h3></div>
+        <button class="proxima" type="button" aria-label="Fase siguiente">›</button>
+      </div>
+    </div>
+    <section class="bitacora" aria-label="Informes de la batalla">
+      <div class="perspectiva">
+        <select aria-label="Seguir a un primarca">
+          <option value="">Vista general</option>
+          ${grupos.map(([nombre,grupo]) => `<optgroup label="${nombre}">${grupo.map(l =>
+            `<option value="${l.id}">${l.numero} · ${l.nombre}</option>`).join('')}</optgroup>`).join('')}
+        </select>
+        <button class="once" type="button">11 partes ↓</button>
+      </div>
+      <div class="version-parte" aria-live="polite"></div>
+      <div class="partes-tacticos"></div>
+    </section>`;
+  const ver = s => $(s,panel);
+  const plano = ver('.urgall'), texto = ver('.bitacora'), lista = ver('.partes-tacticos');
+  const select = ver('.perspectiva select'), play = ver('.reproduce');
+  const pasos = [...panel.querySelectorAll('.secuencia button')];
+  const hoja = informeMovil(panel, pausa);
+  const ultima = () => n === fases.length - 1;
+
+  function identifica() {
+    plano.classList.toggle('en-curso', reproduciendo);
+    const [nombre,icono] = botones[reproduciendo ? 'pausar' : ultima() ? 'repetir' : 'iniciar'];
+    play.title = nombre;
+    play.setAttribute('aria-label',nombre);
+    $('path',play).setAttribute('d',icono);
+  }
+
+  function pausa() {
+    if (!reproduciendo) return;
+    reproduciendo = false;
+    reloj.pause();
+    identifica();
+  }
+
+  function cuenta() {
+    // La barra comparte reloj con el salto de fase. Al pausar se conserva
+    // exactamente el tiempo restante, sin temporizadores en segundo plano.
+    if (!reloj) {
+      reloj = $('i',pasos[n]).animate(calma ? [{opacity:1},{opacity:1}] :
+        [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration: n ? 12000 : 6500, fill:'forwards'});
+      reloj.onfinish = () => { if (reproduciendo) cambia(n + 1); };
+    } else reloj.play();
+    identifica();
+  }
+  play.onclick = () => {
+    if (reproduciendo) return pausa();
+    hoja?.plegar();
+    texto.scrollTop = 0;
+    reproduciendo = true;
+    if (ultima()) cambia(0);
+    else cuenta();
+  };
+
+  function perspectiva() {
+    const fase = fases[n];
+    const duda = elegido?.id === 'alpharius';
+    select.value = elegido?.id ?? '';
+    for (const b of plano.querySelectorAll('.unidad')) {
+      b.setAttribute('aria-pressed', b.dataset.unidad === elegido?.id);
+    }
+    ver('.version-parte').innerHTML = elegido ?
+      `<p>${fase.partes[elegido.id][2]}</p>
+       <a href="#archivo/${elegido.id}" data-ficha="${elegido.id}">${elegido.legion} · Abrir ficha ↗</a>
+       ${duda ? '<small>El signo XX representa a la Legión. La identidad de cada gemelo es incierta.</small>' : ''}
+       <h4>${fase.titulo}</h4><p>${fase.resumen}</p>` :
+      `<p>${fase.resumen}</p><p>${fase.detalle}</p>`;
+    texto.scrollTop = 0;
+    history.replaceState(null,'', ruta + '/' + fase.id + (elegido ? '/' + elegido.id : ''));
+  }
+
+  function sigue(id) {
+    pausa();
+    elegido = porId(id);
+    hoja?.plegar();
+    perspectiva();
+  }
+  plano.onclick = e => {
+    const marca = e.target.closest('[data-unidad]');
+    if (marca) sigue(marca.dataset.unidad === elegido?.id ? '' : marca.dataset.unidad);
+  };
+  select.onpointerdown = pausa;
+  select.onchange = () => sigue(select.value);
+  ver('.once').onclick = () => {
+    pausa();
+    hoja?.leer();
+    $('h4',lista).focus({preventScroll:true});
+    texto.scrollTop += lista.getBoundingClientRect().top - texto.getBoundingClientRect().top - ver('.perspectiva').offsetHeight;
+  };
+  lista.onclick = e => {
+    const b = e.target.closest('[data-seleccion]');
+    if (b) {
+      sigue(b.dataset.seleccion);
+      select.focus({preventScroll:true});
+    }
+  };
+
+  function cambia(i) {
+    if (!fases[i]) return;
+    if (reloj) { reloj.onfinish = null; reloj.cancel(); reloj = null; }
+    n = i;
+    const f = fases[n];
+    if (ultima()) reproduciendo = false;
+    for (const a of plano.getAnimations({subtree:true})) a.cancel();
+    despliega(plano, f, mandos, calma ? 0 : reproduciendo ? 1800 : 740);
+    ver('.claves').innerHTML = `<span>3 leales</span><span>${f.traicion ? 8 : 4} con Horus</span>${f.traicion ?
+      (ultima() ? '<strong>Tras la batalla</strong>' : '<strong>Cerco cerrado</strong>') : '<span>4 de relevo</span>'}`;
+    ver('.transporte small').textContent = (n+1) + ' / ' + fases.length + ' · ' + f.tiempo;
+    ver('.transporte h3').textContent = f.titulo;
+    pasos.forEach((b,j) => {
+      b.classList.toggle('pasada', j < n);
+      if (j === n) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+    });
+    ver('.previa').disabled = !n;
+    ver('.proxima').disabled = ultima();
+    lista.innerHTML = grupos.map(([titulo, grupo]) =>
+      `<h4 tabindex="-1">${titulo}</h4>${grupo.map(l =>
+        `<section class="accion-mando">
+          <button type="button" data-seleccion="${l.id}">${l.numero} · ${l.nombre}<span>Seguir ↑</span></button>
+          <small>${l.legion}</small><p>${f.partes[l.id][2]}</p>
+        </section>`).join('')}`).join('');
+    perspectiva();
+    if (reproduciendo) cuenta(); else identifica();
+  }
+
+  function salta(i) {
+    pausa();
+    if (fases[i] && n !== i) cambia(i);
+  }
+  pasos.forEach((b,i) => b.onclick = () => salta(i));
+  ver('.previa').onclick = () => salta(n-1);
+  ver('.proxima').onclick = () => salta(n+1);
+  ver('.cab-urgall button').onclick = () => {
+    pausa();
+    abre(`<p class="orden">Isstvan V · Herejía de Horus</p><h2 id="titulo-ventana" tabindex="-1">Cómo leer el mapa</h2>
+      <p>Los círculos azules indican las Legiones leales. Los rombos rojos señalan las que combaten abiertamente por Horus. El dorado representa a los refuerzos según los ve la primera oleada, hasta la señal de la fortaleza.</p>
+      <p>Las flechas muestran ataques, fuego o retiradas. Cada numeral identifica una Legión en su sector. Tócalo para seguir al mando y vuelve a tocarlo para recuperar la vista general. Las dos marcas tachadas indican dónde se perdió contacto con Vulkan y dónde cayó Ferrus.</p>
+      <p>El relieve, las distancias y las trayectorias son ilustrativos. Los sectores se ven desde el desembarco. Los partes distinguen las acciones personales de las de subordinados y destacamentos. El signo XX no identifica a un gemelo concreto.</p>
+      <p>Las crónicas discrepan sobre la duración. Seguimos la referencia de Warhammer Community para situar la señal hacia la cuarta hora. Los duelos y el bombardeo se agrupan sin fijar su orden exacto. El último cuadro resume también las semanas posteriores.</p>${notas({fuentes})}`);
+  };
+  // Leer, abrir el sello o cambiar de aplicación requiere reanudación manual.
+  const eventos = new AbortController();
+  const escucha = (el, evento, fn = pausa) => el.addEventListener(evento, fn, {signal:eventos.signal,passive:true});
+  escucha(document,'visibilitychange');
+  escucha(window,'pagehide');
+  escucha(texto,'focusin');
+  if (!hoja) { escucha(texto,'wheel'); escucha(texto,'touchmove'); }
+  escucha(document,'focusin', e => { if (e.target.closest('dialog')) pausa(); });
+  cambia(n);
+  return {
+    volver, tecla: paso => salta(n+paso),
+    salir() {
+      eventos.abort();
+      if (reloj) { reloj.onfinish = null; reloj.cancel(); }
+      hoja?.salir();
+    },
+  };
+}

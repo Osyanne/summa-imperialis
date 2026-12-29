@@ -45,6 +45,7 @@ export function campana({ panel, progreso, guarda }, lugar) {
       </div>
       <span class="escala">Secuencia ilustrativa · Sin escala</span>
     </div>
+    <a class="a-tactica" hidden><span aria-hidden="true">▶</span> Mapa táctico</a>
     <button class="localizar" type="button"></button>
     <div class="aumentos">
       <button type="button" aria-label="Alejar">−</button>
@@ -135,6 +136,9 @@ export function campana({ panel, progreso, guarda }, lugar) {
   function pinta() {
     const b = ruta[n];
     dibuja(b);
+    const tactica = ver('.a-tactica');
+    tactica.hidden = b.id !== 'isstvan-v';
+    tactica.href = '#tactica/isstvan-v' + (legion ? '/plan/' + legion.id : '');
     filtro.value = legion?.id ?? '';
     selector.value = b.id;
     barra.max = ruta.length - 1;

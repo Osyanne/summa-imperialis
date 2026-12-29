@@ -60,6 +60,13 @@ def prueba(z, navegador):
     v = p.locator
     p.goto(URL)
     expect(v(".siguiente img")).to_have_attribute("src", "recursos/arte/galaxia.jpg")
+    v('.atajo[href="#tactica/isstvan-v"]').tap()
+    expect(v('.unidad')).to_have_count(11)
+    v('.secuencia button').nth(4).tap()
+    v('[data-unidad=horus]').tap()
+    expect(v('.version-parte')).to_contain_text('señal')
+    assert "urgall.jpg" in v('.urgall').evaluate('e=>getComputedStyle(e).backgroundImage')
+    p.goto(URL)
     v(".abrir-sello").tap()
     v('.abanico a[href="#atlas"]').tap()
     expect(v(".historica canvas.lista")).to_be_visible(timeout=15000)

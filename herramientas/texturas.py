@@ -99,6 +99,36 @@ def neblina(n=256):
     guarda("ruido.jpg", [capa(ruido(n, 3, 61)), capa(ruido(n, 2, 62, 3)), vetas], 92)
 
 
+def urgall(n=1200):
+    """Relieve de la depresión. El móvil recibe una sola textura ya iluminada."""
+    y, x = np.mgrid[-1:1:complex(n), -1:1:complex(n)]
+    fractura = ruido(n, 3.4, 51, 3)
+    borde = np.abs(x + .055 * fractura) + .24 * (y - .15)**2
+    crestas = np.clip((borde - .52) * 3.1, 0, 1)
+    cumbre = np.exp(-((x * 2)**2 + ((y + 1) * 5)**2))
+    roca = np.abs(ruido(n, 3.3, 21, 3, (1.6, 1)))
+    lomas = .23 * fractura - .36 * roca + .14 * ruido(n, 3.6, 2, 8)
+    z = (.025 + crestas + cumbre) * (1.3 + lomas)
+    z += .032 * ruido(n, 3.8, 39, 8) + .002 * ruido(n, 2.4, 40, 12)
+    rng = np.random.default_rng(31)
+    for _ in range(95):
+        a, b = rng.uniform(-.88, .88, 2)
+        r = rng.uniform(.007, .052)
+        i, j = int((b + 1) * n/2), int((a + 1) * n/2)
+        h = int(r*n)
+        s = np.s_[i-h:i+h, j-h:j+h]
+        d = np.hypot(x[s] - a, y[s] - b) / r
+        z[s] += r * (1.8 * np.exp(-((d - 1)*5)**2) - 3 * np.exp(-d**2))
+    # Una luz rasante perfila los acantilados. Las curvas unen alturas iguales.
+    dy, dx = np.gradient(gaussian_filter(z, 1.9))
+    luz = (dx * .82 + dy * .46 + .003) / np.sqrt(dx**2 + dy**2 + .013**2)
+    cota = gaussian_filter(z, 5)
+    curvas = np.clip(1 - np.abs((cota/.18 % 1) - .5)*14, 0, 1)
+    v = .073 + .26 * np.maximum(0, luz)**2 + .04 * z + .13 * curvas
+    v += .055 * (luz - gaussian_filter(luz, 6)) + .012 * rng.standard_normal(z.shape)
+    guarda("urgall.jpg", [v*1.27, v*.83 + .014, v*.52 + .04], 85)
+
+
 if __name__ == "__main__":
     SALIDA.mkdir(parents=True, exist_ok=True)
-    piedra(); metal(); humo(); neblina()
+    piedra(); metal(); humo(); neblina(); urgall()

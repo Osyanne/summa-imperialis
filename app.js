@@ -55,6 +55,9 @@ function lugar() {
   let hash;
   try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
   const [id, parte, faccion, referencia] = hash.split('/');
+  if (id === 'tactica' && parte === 'isstvan-v') return {
+    modo: 'explorar', campana: true, tactica: true, fase: faccion, mando: referencia,
+  };
   if (id === 'campana') return { modo: 'explorar', campana: true, legion: parte, batalla: faccion };
   if (id === 'atlas') return { modo: 'explorar', historico: true, id: parte, faccion, referencia };
   if (Object.hasOwn(secciones, id)) return { modo: id, id: parte };
@@ -153,7 +156,8 @@ addEventListener('keydown', e => {
   if (document.body.dataset.modo === 'entrada') { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); ctx.escena.salta(); } return; }
   if ($('dialog[open]') || e.target.matches('input, select') || e.ctrlKey || e.metaKey || e.altKey) return;
   const { modo, i, minuto, consulta } = lugar(), lado = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (modo === 'explorar' && ['+', '=', '-', '0'].includes(e.key)) { e.preventDefault(); vista.zoom(e.key); return; }
+  if (modo === 'explorar' && vista.zoom && ['+', '=', '-', '0'].includes(e.key)) { e.preventDefault(); vista.zoom(e.key); return; }
+  if (e.key === 'Escape' && vista?.volver) { e.preventDefault(); ir(vista.volver); return; }
   if (e.key === 'Escape' && modo !== 'mapa') ir(modo === 'dentro' && !minuto ? consulta ?? temas[i].id : '');
   if (!lado) return;
   if (modo === 'mapa' && !ctx.escena) return;

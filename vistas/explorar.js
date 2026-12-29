@@ -7,8 +7,10 @@ import { camara } from './camara.js';
 import { informeMovil } from './informe.js';
 import { atlas } from './atlas.js';
 import { campana } from './campana.js';
+import { tactica } from './tactica.js';
 
 export function explorar(ctx, lugar) {
+  if (lugar.tactica) return tactica(ctx, lugar);
   if (lugar.campana) return campana(ctx, lugar);
   if (lugar.historico) return atlas(ctx, lugar);
   const { panel, progreso, guarda } = ctx, { id, vuelta } = lugar;

@@ -14,6 +14,14 @@ Desliza el tirador del informe o toca sus controles para pasar de la vista previ
 
 En [Isstvan V](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/isstvan-v), toca **Partes de batalla** y después **X** para leer lo que les ocurrió a Ferrus Manus y los Manos de Hierro. La opción **Seguir a la X** permite recorrer la campaña de esa Legión.
 
+## La emboscada de Isstvan V
+
+[Abrir el mapa táctico](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#tactica/isstvan-v) · [El falso relevo desde la X](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#tactica/isstvan-v/relevo/ferrus) · [La bengala desde la XIX](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#tactica/isstvan-v/bengala/corax)
+
+Desde Inicio o desde el frente de Isstvan V en Campañas, pulsa **Mapa táctico**. Con ▶ puedes reproducir las siete fases. Usa las flechas o toca un tramo de la barra para detenerte en una maniobra. Pulsa un numeral para seguir al mando de esa Legión durante la batalla. Vuelve a pulsarlo para recuperar la vista general. **11 partes** reúne las intervenciones de esa fase y **Fuentes** explica las convenciones del croquis.
+
+Las cuatro unidades doradas representan el relevo tal como lo ven los leales. La señal roja revela su bando. Los símbolos representan agrupaciones de tropas y las flechas resumen maniobras y fuego. Las posiciones y el relieve son ilustrativos. Las fases agrupan acontecimientos simultáneos y el desenlace incluye la evacuación de Corax. El campo de batalla y los 77 partes funcionan sin conexión.
+
 ## Campaña de la Herejía de Horus
 
 [Empezar en Davin](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/davin) · [Comparar las once Legiones de Isstvan V](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/isstvan-v) · [Seguir a Sanguinius](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/sanguinius/eternidad)
@@ -132,6 +140,7 @@ Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipograf
 | Inventario público y audio sin conexión | `herramientas/distribucion.js`, `herramientas/offline.js`, `herramientas/servidor.js` |
 | APK, actualizaciones firmadas y modo sin conexión en Android | `android/`, `herramientas/apk.js`, `herramientas/ediciones.js`, `vistas/android.js`, `vistas/novedades.js` |
 | Añadir episodios, intervenciones y rutas de la Herejía | `contenido/campana.js` y `vistas/campana.js` |
+| Fases, controles, dibujo y relieve de Isstvan V | `contenido/isstvan.js`, `vistas/tactica.js`, `vistas/urgall.js` y `herramientas/texturas.py` |
 | Editar los seis encargos, la firma y los rangos | `contenido/encargos.js`, `vistas/historiador.js` y `logica.js` |
 | Cambiar la repetición espaciada, los marcadores o la búsqueda | `logica.js` |
 | Editar los perfiles de las Legiones, la historia imperial y los enlaces de Profundizar | `contenido/legiones.js`, `contenido/historia.js`, `contenido/lecturas.js` |

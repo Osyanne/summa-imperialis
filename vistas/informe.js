@@ -8,12 +8,13 @@ export function informeMovil(panel, alLeer = () => {}) {
   if (!document.body.classList.contains('movil')) return;
   const texto = $('.bitacora, .travesia', panel);
   const campana = panel.classList.contains('campana');
+  const tactica = panel.classList.contains('tactica');
   const atlas = panel.classList.contains('atlas');
-  if (!atlas) {
+  if (!atlas && !tactica) {
     panel.prepend($('.itinerario', texto));
     panel.append($('.cambio', texto));
     texto.append($('.al-atlas', texto));
-  } else if (!campana) $('article', texto).after($('.campana-enlace', texto));
+  } else if (atlas && !campana) $('article', texto).after($('.campana-enlace', texto));
   panel.classList.add('holomesa');
   const fondo = [...panel.children].filter(el => el !== texto);
   const hoja = document.createElement('div');
@@ -28,7 +29,7 @@ export function informeMovil(panel, alLeer = () => {}) {
   texto.id = 'texto-informe';
   hoja.append(texto);
   const tirador = $('.tirador', hoja), bajar = $('.bajar', hoja), subir = $('.subir', hoja);
-  const nombre = campana ? 'Campaña' : atlas ? 'Atlas' : 'Carta';
+  const nombre = tactica ? 'Parte' : campana ? 'Campaña' : atlas ? 'Atlas' : 'Carta';
   let nivel = 0, gesto, animacion, cuadro;
   const traslada = y => 'translate3d(0,' + Math.round(y) + 'px,0)';
   const limita = (v, min, max) => Math.max(min, Math.min(v, max));
@@ -42,7 +43,10 @@ export function informeMovil(panel, alLeer = () => {}) {
     nivel = limita(destino, 0, 2);
     panel.dataset.altura = nivel;
     if (nivel) alLeer();
-    for (const el of fondo) el.inert = nivel === 2;
+    for (const el of fondo) {
+      // En horizontal el campo de batalla sigue visible junto al informe.
+      el.inert = nivel === 2 && !(tactica && el.classList.contains('campo') && hoja.offsetWidth < panel.offsetWidth * .75);
+    }
     if ((nivel === 2 && document.activeElement === subir) ||
         (!nivel && document.activeElement === bajar)) tirador.focus({ preventScroll: true });
     bajar.disabled = !nivel;
