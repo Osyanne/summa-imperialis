@@ -4,6 +4,7 @@ import { NUMEROS, temas } from '../contenido/temas.js';
 import { lamina } from './arte.js';
 import { $, archivo, arteFicha, botonNotas, abreNotas } from './comun.js';
 import { camara } from './camara.js';
+import { informeMovil } from './informe.js';
 import { atlas } from './atlas.js';
 import { campana } from './campana.js';
 
@@ -104,5 +105,7 @@ export function explorar(ctx, lugar) {
   ruta.onchange = filtra;
   if ((vuelta?.ruta ?? history.state?.ruta) === actual.ruta) ruta.value = actual.ruta;
   filtra();
-  return { tecla: mueve, zoom: vista.tecla, salir: vista.salir, estado: () => ({ ruta: +ruta.value, escala: vista.escala }) };
+  const hoja = informeMovil(panel);
+  return { tecla: mueve, zoom: vista.tecla, salir() { hoja?.salir(); vista.salir(); },
+    estado: () => ({ ruta: +ruta.value, escala: vista.escala }) };
 }

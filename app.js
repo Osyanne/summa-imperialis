@@ -9,12 +9,13 @@ import { $, calma } from './vistas/comun.js';
 import { altar, epocas, indice, mapa } from './vistas/mapa.js';
 import { explorar } from './vistas/explorar.js';
 import { lee, minuto, preguntas, resumen } from './vistas/tema.js';
-import { historiador } from './vistas/historiador.js';
+import { historiador, vigilaAscensos } from './vistas/historiador.js';
 import { inicio } from './vistas/inicio.js';
 import { preparaDescarga, estadoDescarga } from './vistas/descarga.js';
 import { archivo } from './vistas/archivo.js';
 import { repaso } from './vistas/repaso.js';
 import { iniciaSonido } from './vistas/sonido.js';
+import { iniciaSello } from './vistas/sello.js';
 
 const ruta = $('.ruta'), saltar = $('.saltar'), menu = $('.menu');
 const opciones = new URLSearchParams(location.search);
@@ -31,6 +32,7 @@ const ctx = {
   },
   guarda() {
     $('.aviso').hidden = guardar(almacen, ctx.progreso);
+    if (movil) ascenso();
     cuenta();
   },
   completa(i) {
@@ -39,6 +41,8 @@ const ctx = {
     ctx.guarda();
   },
 };
+const ascenso = movil && vigilaAscensos(ctx.progreso);
+const actualizaSello = movil && iniciaSello(menu, ctx.sonido);
 const hecho = t => t.id in ctx.progreso.temas;
 let elegido = temaInicial(ctx.progreso, temas), porCelebrar = -1, visto = '', vista = null, descanso;
 let regreso = null;
@@ -73,13 +77,14 @@ const ir = destino => { location.hash = destino; };
 
 /** Al día la ruta de los doce temas, el menú y las zonas encendidas del mapa. */
 function cuenta() {
-  const { modo } = lugar(), n = pendientes(ctx.progreso).length;
+  const actual = lugar(), { modo } = actual, n = pendientes(ctx.progreso).length;
   [...ruta.children].forEach((b, k) => {
     b.classList.toggle('hecho', hecho(temas[k]));
     b.classList.toggle('empezado', !hecho(temas[k]) && !!lectura(ctx.progreso, temas[k]));
     if (k === elegido) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
   });
   for (const a of menu.children) if (a.hash === `#${modo}` || (modo === 'mapa' && a.classList.contains('inicio'))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  if (movil) actualizaSello(actual);
   $('.perfil').setAttribute('aria-current', modo === 'historiador' ? 'page' : 'false');
   $('.toca').innerHTML = n ? `${n}<span class="oculto"> tarjetas para hoy</span>` : '';
   ctx.escena?.progreso(temas.map((t, k) => (hecho(t) && k !== porCelebrar ? 1 : 0)));

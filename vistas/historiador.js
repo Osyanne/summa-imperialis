@@ -10,6 +10,23 @@ const num = c => NUMEROS[encargos.indexOf(c)];
 const destino = c => '#historiador/' + c.id;
 const insignia = '<img src="recursos/iconos/summa-192.png" alt="">';
 
+// Partimos del rango ya guardado. Solo se celebra el cambio que acaba de
+// producirse, venga de un volumen, una lectura breve o un encargo.
+export function vigilaAscensos(progreso) {
+  let anterior = datos(progreso).rango;
+  return () => {
+    const { rango } = datos(progreso);
+    if (rango === anterior) return;
+    anterior = rango;
+    const aviso = document.createElement('aside');
+    aviso.setAttribute('role','status');
+    aviso.className = 'condecoracion';
+    aviso.innerHTML = `${insignia}<div>Ascenso concedido<strong>${rango}</strong></div>`;
+    document.body.append(aviso);
+    setTimeout(() => aviso.remove(), 2600);
+  };
+}
+
 export function credencial(progreso) {
   const { rango, pendiente, cerrados } = datos(progreso);
   return `<a class="atajo credencial" href="#historiador">
@@ -27,6 +44,14 @@ function perfil(progreso) {
       <p>${sellos} ${sellos === 1 ? 'sello' : 'sellos'} ${siguiente ? '· ' + siguiente[0] + ' para ' + siguiente[1] : '· Rango máximo'}</p>
       <progress value="${sellos}" max="${siguiente?.[0] ?? sellos}" aria-label="Sellos para el siguiente rango"></progress>
     </div>
+    <nav class="medallas" aria-label="Medallas por encargo">
+      ${encargos.map(c => {
+        const otorgada = progreso.dictamenes?.[c.id] === true;
+        const etiqueta = c.titulo + (otorgada ? ' · Sellado' : ' · Pendiente');
+        return `<a href="${destino(c)}" title="${etiqueta}" aria-label="${etiqueta}" class="${otorgada ? 'otorgada' : ''}">
+          <span>${num(c)}</span></a>`;
+      }).join('')}
+    </nav>
     <details class="legajo">
       <summary>Mi expediente y rangos</summary>
       <dl>
@@ -127,6 +152,7 @@ export function historiador({ panel, progreso, guarda, sonido }, { id }) {
           }
           guarda();
           actualiza();
+          $('.medallas .otorgada[href="' + destino(caso) + '"]', panel).classList.add('reciente');
           $('h4', veredicto).focus({ preventScroll: true });
           veredicto.scrollIntoView({ block: 'nearest' });
         };

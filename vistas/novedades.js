@@ -1,5 +1,5 @@
 // La edición de lectura puede cambiar sin sustituir el contenedor Android.
-export const version = '1.4';
+export const version = '1.5';
 export const apk = 'https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk';
 const clave = 'umbral.ultimaEdicion';
 let aviso, pendiente, pospuesta = false;
@@ -56,6 +56,6 @@ export function aplicada(id, { anterior = false, renovarApk = false, numero } = 
   if (!previa && !anterior) return; // Una instalación nueva no es una actualización.
   muestra(numero ? 'Edición ' + numero + ' instalada' : 'Summa Imperialis se actualizó',
     renovarApk ? 'El contenido ya está al día. También puedes actualizar la aplicación de Android a la versión ' + version + ' desde GitHub.'
-      : 'Los nuevos documentos ya están disponibles. Se conserva tu progreso.',
+      : 'Explora con el sello central y desliza los informes de campaña para leerlos. Se conserva tu progreso.',
     renovarApk ? 'Actualizar APK' : 'Ver la campaña', renovarApk ? apk : '#campana', false);
 }

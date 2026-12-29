@@ -3,6 +3,7 @@ import { batallas, recorridoDe, etapa } from '../contenido/campana.js';
 import { TERRA } from '../contenido/atlas.js';
 import { $, abre, notas } from './comun.js';
 import { camara } from './camara.js';
+import { informeMovil } from './informe.js';
 
 // En las últimas siete escalas cambiamos de escala gráfica a una planta de
 // situación. También aquí las distancias son esquemáticas.
@@ -85,7 +86,7 @@ export function campana({ panel, progreso, guarda }, lugar) {
     const d = i => (cerca ? palacio[ruta[i].id] : ruta[i].punto)?.join(' ');
     const tramo = (indices, clase) => {
       const posiciones = indices.map(d).filter(Boolean);
-      return posiciones.length > 1 ? `<path class="${clase}" d="M${posiciones.join('L')}"/>` : '';
+      return posiciones.length > 1 ? `<path class="${clase}" ${clase === 'recorrida' ? 'pathLength="1"' : ''} d="M${posiciones.join('L')}"/>` : '';
     };
     const indices = ruta.map((_,i) => i);
     // En el conjunto solo se unen dos escalas consecutivas. Las rutas de
@@ -143,6 +144,10 @@ export function campana({ panel, progreso, guarda }, lugar) {
     barra.style.setProperty('--avance', n*100/(ruta.length-1) + '%');
     ver('.fechas-atlas strong').textContent = etapa(b);
     ver('.contador').textContent = (n+1) + ' / ' + ruta.length;
+    if (hoja) {
+      ver('.cab-atlas h2').textContent = b.lugar;
+      ver('.bitacora').setAttribute('aria-label', b.nombre);
+    }
     antes.disabled = n === 0;
     despues.disabled = n === ruta.length-1;
     ver('.todos').textContent = legion ? 'Ver todos' : 'Partes de batalla ↓';
@@ -175,8 +180,10 @@ export function campana({ panel, progreso, guarda }, lugar) {
     prepara();
   }
   function salta(i) { if (ruta[i] && i !== n) { n = i; pinta(); } }
+  const hoja = informeMovil(panel);
   ver('.todos').onclick = () => {
     if (legion) return sigue('');
+    hoja?.leer();
     (ver('.bandos') ?? ver('.parte-hh')).scrollIntoView({ block: 'start' });
   };
   selector.onchange = () => salta(selector.selectedIndex);
@@ -191,6 +198,7 @@ export function campana({ panel, progreso, guarda }, lugar) {
   };
   informe.onclick = e => {
     if (e.target.closest('.ir-mando')) {
+      hoja?.leer();
       const enlace = ver('.parte-hh h5 a');
       enlace.focus({ preventScroll: true });
       enlace.scrollIntoView({ block: 'start' });
@@ -198,7 +206,10 @@ export function campana({ panel, progreso, guarda }, lugar) {
     }
     const seguir = e.target.closest('[data-seguir]'), parte = e.target.closest('[data-parte]');
     if (seguir) sigue(seguir.dataset.seguir);
-    if (parte) ver('#parte-' + parte.dataset.parte).scrollIntoView({block:'start'});
+    if (parte) {
+      hoja?.leer();
+      ver('#parte-' + parte.dataset.parte).scrollIntoView({block:'start'});
+    }
   };
   ver('[data-notas]').onclick = () => {
     const b = ruta[n], fuentes = [...new Set([...b.fuentes,'hh-leales','imp-garro'])];
@@ -207,5 +218,5 @@ export function campana({ panel, progreso, guarda }, lugar) {
       <p>La selección reúne intervenciones relevantes y distingue al primarca de los mandos locales. El bando indica la lealtad mayoritaria de la Legión. Hubo excepciones en ambos ejércitos.</p>${notas({fuentes})}`);
   };
   prepara();
-  return { tecla: paso => salta(n+paso), zoom: vista.tecla, salir: vista.salir };
+  return { tecla: paso => salta(n+paso), zoom: vista.tecla, salir() { hoja?.salir(); vista.salir(); } };
 }

@@ -196,6 +196,15 @@ public final class Umbral extends Activity {
                         && "assets.warhammer-community.com".equals(uri.getAuthority())) return null;
                 return error();
             }
+            // Respuesta táctil del sistema, sujeta a la preferencia del usuario.
+            if ("/__pulso".equals(uri.getPath()) && "POST".equals(peticion.getMethod())
+                    && !peticion.isForMainFrame()) {
+                vista.post(() -> {
+                    if (vista.hasWindowFocus()) vista.performHapticFeedback(
+                        android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                });
+                return responde("text/plain", 200, new ByteArrayInputStream(new byte[0]), new HashMap<>());
+            }
             if (!"GET".equals(peticion.getMethod())) return error();
             String ruta = uri.getPath();
             if (ruta == null || !ruta.startsWith("/")) return error();

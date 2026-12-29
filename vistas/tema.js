@@ -15,7 +15,7 @@ function profundizar(i, n) {
 const pasos = (n, total) => `<span class="pasos" aria-hidden="true">${Array.from({ length: total }, (_, k) => `<i${k < n ? ' class="hecho"' : ''}></i>`).join('')}</span>`;
 const escuchar = `<button type="button" class="narrar"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
   <path d="M3 1v14l11-7z"/><path d="M3 1h4v14H3zm6 0h4v14H9z"/></svg><span>Escuchar</span></button>`;
-const cabecera = (i, que, n, total) => `<p class="orden">Volumen ${NUMEROS[i]}<span> · ${que} ${n} de ${total}</span>${que === 'Escena' ? escuchar : ''}</p>${pasos(n, total)}`;
+const cabecera = (i, que, n, total) => `<p class="orden">Volumen <b class="romano">${NUMEROS[i]}</b><span> · ${que} ${n} de ${total}</span>${que === 'Escena' ? escuchar : ''}</p>${pasos(n, total)}`;
 const opciones = lista => `<div class="opciones">${baraja(lista).map(o => `<button class="opcion" type="button">${o}</button>`).join('')}</div>`;
 
 /** Marca las opciones: sello en la buena, tachada la elegida si no lo era. */
@@ -26,6 +26,7 @@ function resuelve(caja, buena, elegida) {
     if (texto === buena) { b.classList.add('bien'); b.insertAdjacentHTML('beforeend', `${sello()}<span class="oculto"> (correcta)</span>`); }
     else if (texto === elegida) { b.classList.add('mal'); b.insertAdjacentHTML('beforeend', '<span class="oculto"> (tu respuesta)</span>'); }
   }
+  caja.classList.add(buena === elegida ? 'acierto' : 'error');
 }
 
 /** Lleva el cuadro al sitio de la escena, en la parte de la pantalla que deja libre el texto. */
@@ -87,7 +88,7 @@ export function lee(ctx, { i, n, consulta }) {
     const intento = intentos[n], falta = e.adivina && !intento, ultima = n === escenas.length;
     panel.innerHTML = `${lamina(e.ilustracion)}${cabecera(i, 'Escena', n, escenas.length)}<h2 tabindex="-1">${e.titulo}</h2>
       <div class="cuerpo"><p class="aviso-voz" role="status"></p><p class="capitular">${prosa(e.texto)}</p>
-      ${e.adivina ? `<h3 class="adivina">${e.adivina.pregunta}</h3>${falta ? opciones(e.adivina.opciones) : `<div class="cuenta"><p class="veredicto">${intento === e.adivina.opciones[0] ? `${sello()}Lo has adivinado.` : `No fue eso, sino esto: ${e.adivina.opciones[0].toLowerCase()}.`}</p><p>${prosa(e.adivina.cuenta)}</p></div>`}` : ''}</div>
+      ${e.adivina ? `<h3 class="adivina">${e.adivina.pregunta}</h3>${falta ? opciones(e.adivina.opciones) : `<div class="cuenta ${intento === e.adivina.opciones[0] ? 'acierto' : 'error'}"><p class="veredicto">${intento === e.adivina.opciones[0] ? `${sello()}Lo has adivinado.` : `La respuesta es «${e.adivina.opciones[0]}».`}</p><p>${prosa(e.adivina.cuenta)}</p></div>`}` : ''}</div>
       <div class="acciones"><a class="boton discreto" href="#${id}${n > 1 ? `/${n - 1}` : ''}" data-cambia>Atrás</a>${falta ? '' : `${botonNotas(e)}<a class="boton" href="#${id}/${ultima ? 'preguntas' : n + 1}" data-cambia>${ultima ? 'Preguntas' : 'Seguir'}</a>`}</div>`;
     if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', pasajes(e) + profundizar(i, n));
     if (!falta && id === 'herejia-de-horus') {

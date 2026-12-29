@@ -9,7 +9,7 @@ import { proyecta } from '../escena/carta.js';
 
 /** La portada de bolsillo siempre propone la próxima lectura, incluso al
  * volver desde otro tema, un minuto de lore o el mapa galáctico. */
-export function inicio({ panel, progreso }) {
+export function inicio({ panel, progreso, movil }) {
   const i = temaInicial(progreso, temas), t = temas[i], l = lectura(progreso, t);
   const completo = temas.every(t => t.id in progreso.temas);
   const paso = l?.paso ?? 1, preguntas = paso === 'preguntas';
@@ -21,6 +21,13 @@ export function inicio({ panel, progreso }) {
   const portada = preguntas ? t.portada : t.escenas[paso - 1].ilustracion;
   const parada = destinos.find(d => d.id === progreso.destino);
   panel.innerHTML = `<div class="portal-carta">
+      ${movil ? `<div class="mecanismo-carta" aria-hidden="true">
+        <svg viewBox="-100 -100 200 200"><circle r="97"/><circle r="94" stroke-width="4" stroke-dasharray="1 4.9"/>
+          <circle r="87" stroke-dasharray="26 3 5 3"/><circle r="75"/>
+          ${Array.from({length: 12}, (_, k) => `<path d="M0 -97v13m0 3 3 4-3 4-3-4z" transform="rotate(${k*30})"/>`).join('')}
+        </svg>
+        ${Array.from({length: 14}, (_, k) => `<i style="left:${(k*37)%99}%;animation-delay:-${k*1.37}s"></i>`).join('')}
+      </div>` : ''}
       <div class="mini-carta" aria-hidden="true"><canvas></canvas>
         ${destinos.map(d => `<i style="left:${50 + d.punto[0]*100/24}%;top:${50 + d.punto[1]*100/24}%" class="${d === (parada ?? destinos[0]) ? 'aqui' : ''}"></i>`).join('')}
       </div>
@@ -61,4 +68,10 @@ export function inicio({ panel, progreso }) {
       ${botonDescarga}
     </section>`;
   proyecta(panel.querySelector('.mini-carta canvas'));
+  if (movil && 'IntersectionObserver' in window) {
+    const portal = panel.querySelector('.portal-carta');
+    const visible = new IntersectionObserver(([entrada]) => portal.classList.toggle('en-reposo', !entrada.isIntersecting));
+    visible.observe(portal);
+    return { salir: () => visible.disconnect() };
+  }
 }

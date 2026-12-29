@@ -6,6 +6,14 @@ Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.0
 
 [Explorar la galaxia](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#explorar) · [Abrir la vitrina de reliquias](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#reliquias) · [Consultar pueblos y facciones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo)
 
+## Sello imperial y lectura en el celular
+
+Toca el sello central de la barra y elige **Mapa**, **Atlas**, **Campañas** o **Épocas**. También puedes arrastrar desde el sello y soltar sobre el destino iluminado. Vuelve al centro para cancelar. En **Sonido y narración** puedes desactivar por separado el clic mecánico y la vibración. El clic respeta el volumen y guarda silencio mientras habla el Escriba. La vibración depende de los ajustes del dispositivo.
+
+Desliza el tirador del informe o toca sus controles para pasar de la vista previa al mapa reducido y a la lectura completa. El texto se desplaza por separado. El mapa conserva su encuadre al plegar el informe. En el atlas, abrir el informe pausa el recorrido de las épocas. Pulsa ▶ para reanudarlo. Los efectos ambientales se detienen al leer y se respeta la preferencia de movimiento reducido.
+
+En [Isstvan V](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/isstvan-v), toca **Partes de batalla** y después **X** para leer lo que les ocurrió a Ferrus Manus y los Manos de Hierro. La opción **Seguir a la X** permite recorrer la campaña de esa Legión.
+
 ## Campaña de la Herejía de Horus
 
 [Empezar en Davin](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/davin) · [Comparar las once Legiones de Isstvan V](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/todas/isstvan-v) · [Seguir a Sanguinius](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#campana/sanguinius/eternidad)
@@ -58,7 +66,7 @@ Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo s
 
 ### Aplicación instalada
 
-El APK 1.4 incluye el atlas, la campaña y las lecturas ampliadas desde el primer inicio sin red. Las versiones 1.2 y 1.3 pueden recibir estas lecturas por Wi-Fi y ofrecer el enlace **Actualizar APK** al estrenarlas. Instala el APK sobre el anterior para conservar tus datos. La dirección web y el identificador del paquete siguen siendo los mismos.
+El APK 1.5 incluye el sello radial, los informes deslizables, el atlas y la campaña desde el primer inicio sin red. Las versiones 1.2 a 1.4 pueden recibir la interfaz por Wi-Fi y ofrecer el enlace **Actualizar APK**. La respuesta táctil nativa del sello requiere el APK 1.5. Instálalo sobre el anterior para conservar tus datos. La dirección web y el identificador del paquete siguen siendo los mismos.
 
 [Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Summa Imperialis sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
 
@@ -136,6 +144,7 @@ Se incluyen las licencias de [Three.js](recursos/three/LICENSE) y de la tipograf
 | Ajustar el lector, las voces y el ambiente | `vistas/cronista.js`, `vistas/locucion.js`, `vistas/sonido.js`, `vistas/ambiente.js` y `recursos/sonido/` |
 | Ajustar una ilustración, su encuadre o sus créditos | `contenido/portadas.js`, `contenido/fuentes.js` y `vistas/arte.js` |
 | Ajustar la apertura y la vitrina | `vistas/entrada.js`, `vistas/reliquias.js`, `escena/vitrina.js` |
+| Ajustar el sello y los informes del mapa | `vistas/sello.js`, `vistas/informe.js`, `vistas/sonido.js` y `estilos.css` |
 | Ajustar los modelos 3D | `escena/objetos.js`, `escena/reliquias-*.js` y `escena/taller.js` |
 
 La primera opción de cada pregunta es la correcta. La vista baraja las opciones al mostrarlas. Los enlaces internos tienen la forma `[[id-de-ficha|texto visible]]`. Conserva los identificadores al editar para mantener los marcadores, los enlaces y el repaso.
@@ -152,4 +161,5 @@ Cada pista de las escenas usa el nombre `cronista-TEMA-ESCENA.mp3` con números 
 - `npm run test:anillo` requiere Chrome con WebGL, Python y Playwright. Comprueba la apertura, la nitidez al soltar la pieza, las doce reliquias y el reposo. También prueba el anillo anterior con `?anillo`, disponible para comparar el rendimiento. Las mediciones corresponden al equipo que ejecuta Chrome con pantalla móvil emulada.
 - `npm run test:navegador` emula un celular táctil. Comprueba las miniaturas, el zoom, la vuelta a la ficha y el fallo de una imagen con respuestas simuladas del servidor de arte. Después guarda la copia, cierra la pestaña y la vuelve a abrir con la red desactivada. Comprueba el mapa, la búsqueda dentro de una pista, el marcador y los dos recorridos breves.
 - `npm run test:navegador` usa Python, Playwright y Google Chrome. Instala el módulo con `python -m pip install playwright` si hace falta. La prueba inicia su propio servidor en un puerto libre, recorre la carta, decodifica los MP3 y simula el motor de voz para comprobar la cola de lectura sin conexión. Con otro perfil temporal recorre los doce temas en vista ligera y simula el día siguiente para comprobar el repaso.
+- `npm run test:hud` usa Chrome con movimiento activo, gestos multitáctiles, informes de Isstvan V, narración, pausa del atlas y ajustes del sello. Sirve para comprobar los eventos. La respuesta física de la vibración se comprueba en Android.
 - Para revisar el 3D, abre la vitrina, cambia de pieza, gírala, entra en su volumen y regresa. Prueba tanto en horizontal como en vertical.

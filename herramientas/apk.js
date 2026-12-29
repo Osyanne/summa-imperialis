@@ -2,7 +2,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, writeFile, copyFile, cp, realpath, rm } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { distribucion } from './distribucion.js';
@@ -78,6 +78,8 @@ try {
   ejecuta('java', firmar('verify', '--verbose', 'Summa-Imperialis.apk'));
   ejecuta(herramienta('zipalign'), ['-c', '4', 'Summa-Imperialis.apk']);
   await copyFile(join(tmp, 'Summa-Imperialis.apk'), apk);
+  const huella = createHash('sha256').update(await readFile(apk)).digest('hex');
+  await writeFile(apk + '.sha256', huella + '  ' + basename(apk) + '\n');
   console.log(apk, '·', rutas.length, 'recursos sin conexión');
 } finally {
   const carpeta = await realpath(tmp);

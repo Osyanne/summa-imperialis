@@ -3,6 +3,7 @@ import { frentes, frenteEn, focos } from '../contenido/frentes.js';
 import { plantilla, fronteras } from '../escena/fronteras.js';
 import { $, abre, notas } from './comun.js';
 import { camara } from './camara.js';
+import { informeMovil } from './informe.js';
 
 const bandos = Object.keys(frentes);
 const opciones = eras.map((e, i) => `<option value="${e.id}">${i+1}. ${e.nombre}</option>`).join('');
@@ -239,8 +240,10 @@ export function atlas({ panel, progreso, guarda }, lugar) {
   avanza.onclick = () => salta(n + 1);
   selector.onchange = () => salta(indiceEra(selector.value));
   barra.oninput = () => salta(+barra.value);
+  const hoja = informeMovil(panel, pausa);
   reproduce.onclick = () => {
     if (reloj) return pausa();
+    hoja?.plegar();
     if (n === eras.length - 1) salta(0);
     reproduce.textContent = 'Ⅱ';
     reproduce.setAttribute('aria-label', 'Pausar épocas');
@@ -253,6 +256,7 @@ export function atlas({ panel, progreso, guarda }, lugar) {
   return { tecla: paso => salta(n + paso), zoom: vista.tecla, salir() {
     pausa();
     document.removeEventListener('visibilitychange', pausa);
+    hoja?.salir();
     vista.salir();
   } };
 }

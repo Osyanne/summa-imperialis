@@ -40,9 +40,9 @@ export function camara(mapa, marcas, aumento = 1, rotula) {
     fondo.style.height = 2 * RADIO * unidad * .84 + 'px';
     pinta();
   }
-  function acerca(valor, a = 0, b = 0) {
+  function acerca(valor, a = 0, b = 0, dx = 0, dy = 0) {
     const nueva = Math.max(1, Math.min(4, valor));
-    x = a + (x - a) * nueva / escala; y = b + (y - b) * nueva / escala;
+    x = a + (x - a) * nueva / escala + dx; y = b + (y - b) * nueva / escala + dy;
     escala = nueva;
     if (escala === 1) x = y = 0;
     pinta();
@@ -86,8 +86,8 @@ export function camara(mapa, marcas, aumento = 1, rotula) {
       const r = mapa.getBoundingClientRect();
       const a = (par[0].clientX + par[1].clientX - ancho) / 2 - r.left;
       const b = (par[0].clientY + par[1].clientY - alto) / 2 - r.top;
-      acerca(escala * distancia([...dedos.values()]) / Math.max(1, distancia(par)), a, b);
-      x += dx / 2; y += dy / 2; pinta();
+      // El pellizco mueve también el centro. Repintamos los rótulos una sola vez.
+      acerca(escala * distancia([...dedos.values()]) / Math.max(1, distancia(par)), a, b, dx / 2, dy / 2);
     }
   };
   mapa.onlostpointercapture = mapa.onpointercancel = mapa.onpointerup = e => dedos.delete(e.pointerId);

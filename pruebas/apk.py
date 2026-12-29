@@ -24,8 +24,8 @@ def prueba(z, navegador):
         assert recurso in entradas, recurso
         assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
     assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 66
-    fallos = []
-    estado = {"actual": base["edicion"], "base": base["edicion"], "aplicacion": "1.4",
+    fallos, pulsos = [], []
+    estado = {"actual": base["edicion"], "base": base["edicion"], "aplicacion": "1.5",
               "nueva": False, "estado": "inicio"}
 
     def local(peticion):
@@ -33,6 +33,9 @@ def prueba(z, navegador):
         if not r.url.startswith(ORIGEN + "/"):
             return peticion.abort("internetdisconnected")
         ruta = urlsplit(r.url).path[1:] or "index.html"
+        if ruta == "__pulso":
+            pulsos.append(r.method)
+            return peticion.fulfill(body="")
         if ruta in ("__estado", "__buscar"):
             return peticion.fulfill(json={**estado, "estado": "error" if ruta == "__buscar" else estado["estado"]})
         if ruta not in base["archivos"]:
@@ -57,8 +60,10 @@ def prueba(z, navegador):
     v = p.locator
     p.goto(URL)
     expect(v(".siguiente img")).to_have_attribute("src", "recursos/arte/galaxia.jpg")
-    v(".acceso-atlas").tap()
+    v(".abrir-sello").tap()
+    v('.abanico a[href="#atlas"]').tap()
     expect(v(".historica canvas.lista")).to_be_visible(timeout=15000)
+    assert pulsos == ["POST"]
     v(".mandos-atlas select").select_option("imperium")
     v(".contrastar").tap()
     v("#fecha-base").select_option("herejia")
@@ -102,9 +107,13 @@ def prueba(z, navegador):
     expect(v(".pista-caso")).to_contain_text("cadianos")
     v(".dictamen button").filter(has_text="El planeta se quebró").tap()
     expect(v(".ascenso")).to_contain_text("Escriba")
+    expect(v(".medallas .otorgada")).to_have_count(1)
+    expect(v(".condecoracion")).to_contain_text("Escriba")
     p.goto(URL + "#historiador/cadia")
     p.reload()
     expect(v(".refrendo .signatario")).to_have_text("Selene")
+    expect(v(".condecoracion")).to_have_count(0)
+    expect(v(".medallas .otorgada")).to_have_count(1)
     p.goto(URL)
     v(".siguiente .boton").first.tap()
     v(".narrar").tap()

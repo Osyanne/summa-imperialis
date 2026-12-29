@@ -5,11 +5,34 @@ import { CRONISTA, cronista, fragmentos, pistas, soloTexto } from './cronista.js
 
 const CLAVE = 'umbral.sonido';
 
+// Un golpe corto de trinquete. No depende de la pista de apertura ni de la red.
+let mecanismo;
+function clic(volumen) {
+  if (!window.AudioContext) return;
+  mecanismo ??= new AudioContext();
+  const ctx = mecanismo;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const golpe = ctx.createBuffer(1, Math.ceil(.115 * ctx.sampleRate), ctx.sampleRate);
+  const muestras = golpe.getChannelData(0);
+  for (let i = 0; i < muestras.length; i++) {
+    const t = i / ctx.sampleRate;
+    const ruido = (Math.random() - .5) * Math.exp(-t * 210);
+    const metal = (.25 * Math.sin(6094*t) + .17 * Math.sin(14872*t)) * Math.exp(-t * 65);
+    const cierre = t < .034 ? 0 : .38 * Math.sin((t - .034)*1420) * Math.exp(-80 * (t - .034));
+    muestras[i] = (ruido + metal + cierre) * volumen / 100;
+  }
+  const fuente = ctx.createBufferSource();
+  fuente.buffer = golpe;
+  fuente.connect(ctx.destination);
+  fuente.start();
+}
+
 function preferencias(almacen) {
   let p;
   try { p = JSON.parse(almacen?.getItem(CLAVE) ?? '{}'); } catch { /* Se usan los valores iniciales. */ }
   return {
     entrada: p?.entrada !== false, mecanismo: p?.mecanismo !== false,
+    clic: p?.clic !== false, vibracion: p?.vibracion !== false,
     activo: p?.activo === true, automatica: p?.automatica === true,
     volumen: Number.isInteger(p?.volumen) && p.volumen >= 0 && p.volumen <= 100 ? p.volumen : 45,
     ritmo: [.8, .9, 1, 1.1, 1.25, 1.5].includes(p?.ritmo) ? p.ritmo : 1,
@@ -123,6 +146,9 @@ export function iniciaSonido(almacen) {
     abre(`<div class="mezcla"><h2 id="titulo-ventana" tabindex="-1">Sonido y narración</h2>
       <label class="interruptor"><input id="entrada-auto" type="checkbox"> Mostrar el águila al iniciar</label>
       <label class="interruptor"><input id="mecanismo" type="checkbox"> Sonido del mecanismo al iniciar</label>
+      ${document.body.classList.contains('movil') ? `
+      <label class="interruptor"><input id="clic" type="checkbox"> Clic mecánico del sello</label>
+      <label class="interruptor"><input id="vibracion" type="checkbox"> Vibración suave del sello</label>` : ''}
       <label class="interruptor"><input id="ambiente" type="checkbox"> Ambiente sonoro</label>
       <label class="nivel">Volumen <input type="range" id="volumen" min="0" max="100"><output for="volumen"></output></label>
       <p class="error-fondo" role="status"></p>
@@ -135,8 +161,9 @@ export function iniciaSonido(almacen) {
     </div>`);
     const ambiente = $('#ambiente'), nivel = $('#volumen'), salida = $('.nivel output');
     const auto = $('#automatica'), locutor = $('#locutor'), ritmo = $('#ritmo');
-    for (const [selector, clave] of [['#entrada-auto', 'entrada'], ['#mecanismo', 'mecanismo']]) {
-      const campo = $(selector);
+    for (const clave of ['entrada', 'mecanismo', 'clic', 'vibracion']) {
+      const campo = $(clave === 'entrada' ? '#entrada-auto' : '#' + clave);
+      if (!campo) continue;
       campo.checked = ajustes[clave];
       campo.onchange = () => { ajustes[clave] = campo.checked; guarda(); };
     }
@@ -191,6 +218,18 @@ export function iniciaSonido(almacen) {
   };
 
   return {
+    confirmar() {
+      if (ajustes.vibracion) {
+        if (location.origin === 'https://appassets.androidplatform.net') {
+          fetch('/__pulso', { method: 'POST' }).catch(() => {});
+        } else {
+          try { navigator.vibrate?.(13); } catch { /* La luz confirma el destino. */ }
+        }
+      }
+      if (ajustes.clic && ajustes.volumen && narrador.estado !== 'leyendo' && (!encargo || encargo.paused)) {
+        try { clic(ajustes.volumen); } catch { /* El audio nunca bloquea la navegación. */ }
+      }
+    },
     get inicio() { return { entrada: ajustes.entrada, mecanismo: ajustes.mecanismo, volumen: ajustes.volumen }; },
     mensaje(audio) {
       encargo = audio;
