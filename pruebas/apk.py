@@ -25,14 +25,26 @@ def prueba(z, navegador):
         assert hashlib.sha256(z.read(recurso)).hexdigest() == huella, ruta
     assert len([r for r in base["archivos"] if r.endswith(".mp3")]) == 66
     fallos, pulsos = [], []
-    estado = {"actual": base["edicion"], "base": base["edicion"], "aplicacion": "1.5",
-              "nueva": False, "estado": "inicio"}
+    estado = {"actual": base["edicion"], "base": base["edicion"], "aplicacion": "1.6",
+              "nueva": False, "estado": "inicio", "laminas": []}
+    wifi = False
+    intentos = []
 
     def local(peticion):
         r = peticion.request
         if not r.url.startswith(ORIGEN + "/"):
             return peticion.abort("internetdisconnected")
         ruta = urlsplit(r.url).path[1:] or "index.html"
+        if ruta.startswith("__galeria/"):
+            obra = ruta[len("__galeria"):]
+            if r.method == "POST":
+                if not wifi or len(estado["laminas"]) >= limite:
+                    return peticion.fulfill(body="wifi")
+                intentos.append(obra)
+                estado["laminas"].append(obra)
+                return peticion.fulfill(body="lista")
+            assert obra in estado["laminas"], obra
+            return peticion.fulfill(body=z.read("assets/sitio/recursos/arte/galaxia.jpg"), content_type="image/jpeg")
         if ruta == "__pulso":
             pulsos.append(r.method)
             return peticion.fulfill(body="")
@@ -163,6 +175,29 @@ def prueba(z, navegador):
     expect(v(".refrendo .signatario")).to_have_text("Selene")
     expect(v(".novedad")).to_have_count(0)
     # Las versiones 1.2 y 1.3 carecen de los campos nuevos en /__estado.
+    # Simulamos el contrato del almacén nativo, desconexión a mitad de cola y reinicio.
+    p.goto(URL)
+    v(".descarga").tap()
+    expect(v(".estado-arte")).to_contain_text("0 de 100")
+    limite, wifi = 13, True
+    p.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(v(".estado-arte")).to_contain_text("13 de 100")
+    expect(v(".estado-arte")).to_contain_text("espera de Wi-Fi")
+    limite = 100
+    p.evaluate("window.dispatchEvent(new Event('online'))")
+    expect(v(".estado-arte")).to_contain_text("100 de 100", timeout=20000)
+    assert len(set(intentos)) == len(intentos) == 100
+    wifi = False
+    p.goto(URL + "#archivo/trazyn")
+    p.reload()
+    expect(v(".ficha-arte img")).to_have_attribute("src", re.compile("^/__galeria/"))
+    v(".ficha-arte").tap()
+    expect(v(".visor img")).to_have_attribute("src", re.compile("^/__galeria/"))
+    v(".visor img").evaluate("img => img.decode()")
+    v(".detalle button").tap()
+    expect(v(".detalle button")).to_have_attribute("aria-pressed","true")
+    print("Galería privada simulada, interrupción, reanudación y ampliación sin red verificadas.")
+    estado.pop("laminas")
     estado.pop("aplicacion")
     estado.pop("base")
     estado.update(actual=nueva + 1)

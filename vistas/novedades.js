@@ -1,5 +1,5 @@
 // La edición de lectura puede cambiar sin sustituir el contenedor Android.
-export const version = '1.5';
+export const version = '1.6';
 export const apk = 'https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk';
 const clave = 'umbral.ultimaEdicion';
 let aviso, pendiente, pospuesta = false;
@@ -55,7 +55,7 @@ export function aplicada(id, { anterior = false, renovarApk = false, numero } = 
   } catch { return; }
   if (!previa && !anterior) return; // Una instalación nueva no es una actualización.
   muestra(numero ? 'Edición ' + numero + ' instalada' : 'Summa Imperialis se actualizó',
-    renovarApk ? 'El contenido ya está al día. También puedes actualizar la aplicación de Android a la versión ' + version + ' desde GitHub.'
-      : 'El mapa de Isstvan V cambia de fase con menos tirones en Android. Toca una insignia para seguir a su primarca durante las siete fases.',
-    renovarApk ? 'Actualizar APK' : 'Ver la emboscada', renovarApk ? apk : '#tactica/isstvan-v', false);
+    renovarApk ? 'Ya tienes la Academia y el buscador. Instala el APK ' + version + ' sobre el anterior para guardar las ilustraciones por Wi-Fi.'
+      : 'Elige una sesión de Academia, busca por nombre o pregunta y guarda lo que quieras repasar.',
+    renovarApk ? 'Actualizar APK' : 'Abrir Academia', renovarApk ? apk : '#academia', false);
 }

@@ -14,6 +14,15 @@ const lex = (titulo, pagina) => ({
 });
 
 export const fuentes = {
+  'lex-origen': lex('Necrontyr', 'Necrontyr'),
+  'lex-codex': lex('Codex Astartes', 'Codex_Astartes'),
+  'lex-trazyn': lex('Trazyn el Infinito', 'Trazyn'),
+  'lex-orikan': lex('Orikan', 'Orikan'),
+  'lex-kor': lex('Kor Phaeron', 'Kor_Phaeron'),
+  'lex-cawl': lex('Belisarius Cawl', 'Belisarius_Cawl'),
+  'lex-erebus': lex('Erebus', 'Erebus'),
+  'lex-nihilus': lex('Imperium Nihilus', 'Imperium_Nihilus'),
+  'wc-legiones': oficial('El tamaño de una Legión', '/en-gb/articles/c9qnghtw/how-big-is-a-space-marine-legion/'),
   ...fuentesCampana,
   'hh-leales': oficial('Posición de las Legiones leales al inicio de la Herejía', '/en-gb/articles/qbwgpft8/loyalist-lore-where-were-the-legiones-astartes-as-the-horus-heresy-broke-out/'),
   'at-macragge': lex('La batalla de Macragge y su datación', 'Battle_of_Macragge'),

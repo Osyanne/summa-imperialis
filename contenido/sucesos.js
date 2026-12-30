@@ -6,7 +6,7 @@ export const sucesos = [
   {
     id: 'guerra-en-el-cielo', nombre: 'La Guerra en el Cielo', en: 'War in Heaven', tipo: 'suceso', fecha: 'Decenas de millones de años atrás', aspecto: 'guerra',
     resumen: 'Los necrontyr y los C’tan derrotan a los Ancestrales con cuerpos de metal y un precio terrible.',
-    texto: 'Los necrontyr, enfermos y envidiosos, atacan a los [[ancestrales|Ancestrales]]. Van perdiendo hasta que pactan con los [[ctan|C’tan]] y cambian la carne por metal. Los Ancestrales crean razas enteras para defenderse, entre ellas los [[aeldari|Aeldari]]. No les basta.',
+    texto: 'Los [[necrontyr|necrontyr]] declararon la guerra a los [[ancestrales|Ancestrales]]. Al borde de la derrota encontraron a los [[ctan|C’tan]], inteligencias de energía que se alimentaban de estrellas. Aquellos seres les ofrecieron cuerpos de metal inmortales. Para contener a los nuevos ejércitos, los Ancestrales recurrieron a pueblos con grandes dones psíquicos, entre ellos los [[aeldari|aeldari]].',
     mas: [
       ['Una guerra para unir a las dinastías',
         'Los necrontyr levantaban tumbas que duraban más que muchas generaciones de sus constructores. La radiación de su estrella acortaba sus vidas. Al extenderse por la galaxia, sus dinastías empezaron a disputarse la autoridad. Sus gobernantes buscaron un enemigo común en los Ancestrales, seres capaces de vivir durante eras.',

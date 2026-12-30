@@ -1,9 +1,11 @@
 import { legiones } from '../contenido/legiones.js';
 import { batallas, recorridoDe, etapa } from '../contenido/campana.js';
 import { TERRA } from '../contenido/atlas.js';
-import { $, abre, notas } from './comun.js';
+import { $, abre, notas, prosa } from './comun.js';
 import { camara } from './camara.js';
 import { informeMovil } from './informe.js';
+import { marcas as aprendizaje } from './marcas.js';
+import { idBatalla } from '../contenido/biblioteca.js';
 
 // En las últimas siete escalas cambiamos de escala gráfica a una planta de
 // situación. También aquí las distancias son esquemáticas.
@@ -127,9 +129,9 @@ export function campana({ panel, progreso, guarda }, lugar) {
   function parte({legion: l, accion, mando, estado}) {
     return `<section class="parte-hh ${l.rebelde ? 'rebelde' : 'leal'}" id="parte-${l.id}">
       <small>${l.rebelde ? 'Con Horus' : 'Leales al Emperador'} · Legión ${l.numero}</small>
-      <h4>${l.legion}</h4><p>${accion}</p>
+      <h4><a data-ficha="legion-${l.id}" href="#archivo/legion-${l.id}">${l.legion}</a></h4><p>${prosa(accion)}</p>
       <h5><a href="#archivo/${l.id}" data-ficha="${l.id}">${l.nombre}</a>${estado ? `<small>${estado}</small>` : ''}</h5>
-      <p>${mando}</p>
+      <p>${prosa(mando)}</p>${aprendizaje('parte-'+ruta[n].id+'-'+l.id,!legion)}
       ${legion ? '' : `<button class="enlace" type="button" data-seguir="${l.id}">Seguir a la ${l.numero} · ${recorridoDe(l.id).length} episodios →</button>`}
     </section>`;
   }
@@ -158,7 +160,12 @@ export function campana({ panel, progreso, guarda }, lugar) {
     const lista = b.fuerzas.filter(f => !legion || f.legion === legion);
     informe.innerHTML = `<h3>${b.nombre}</h3><small class="teatro">${b.lugar}</small>
       ${legion ? `<button type="button" class="enlace ir-mando">Ir a ${legion.nombre} ↓</button>` : ''}
-      <p>${b.contexto}</p>
+      <details class="glosario"><summary>¿Cómo se sigue una campaña?</summary>
+        <p>Una campaña enlaza batallas de una misma guerra. Sigue la rebelión de Horus en 35 episodios. Las flechas cambian de episodio y la línea une los frentes. Varias operaciones ocurren a la vez.</p>
+        <p>Elige una de las 18 Legiones arriba para seguir solo sus movimientos. Cada parte distingue la acción de las tropas y la de su primarca. En Isstvan V, abre «Mapa táctico» para ver siete fases y consultar a los once mandos.</p>
+        <a class="enlace" href="#archivo/herejia" data-ficha="herejia">Origen de la Herejía →</a>${aprendizaje('campana-herejia',true)}
+      </details>
+      <p>${prosa(b.contexto)}</p>${aprendizaje(idBatalla(b.id),!!legion)}
       ${!legion && lista.length > 1 ? `<div class="bandos" aria-label="Saltar a la intervención de una Legión">
         ${lista.map(({legion:l}) => `<button class="${l.rebelde ? 'rebelde' : 'leal'}" data-parte="${l.id}" type="button" aria-label="${l.legion}">${l.numero}</button>`).join('')}
       </div>` : ''}
@@ -222,5 +229,9 @@ export function campana({ panel, progreso, guarda }, lugar) {
       <p>La selección reúne intervenciones relevantes y distingue al primarca de los mandos locales. El bando indica la lealtad mayoritaria de la Legión. Hubo excepciones en ambos ejércitos.</p>${notas({fuentes})}`);
   };
   prepara();
+  if (legion && lugar.batalla) {
+    hoja?.leer();
+    ver('.parte-hh')?.scrollIntoView({block:'start'});
+  }
   return { tecla: paso => salta(n+paso), zoom: vista.tecla, salir() { hoja?.salir(); vista.salir(); } };
 }

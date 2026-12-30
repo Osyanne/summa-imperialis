@@ -6,6 +6,7 @@ import { botonDescarga } from './descarga.js';
 import { credencial } from './historiador.js';
 import { destinos } from '../contenido/atlas.js';
 import { proyecta } from '../escena/carta.js';
+import { portadaPersonal } from './academia.js';
 
 /** La portada de bolsillo siempre propone la próxima lectura, incluso al
  * volver desde otro tema, un minuto de lore o el mapa galáctico. */
@@ -20,7 +21,8 @@ export function inicio({ panel, progreso, movil }) {
     : 'Escena ' + paso + ' de ' + t.escenas.length;
   const portada = preguntas ? t.portada : t.escenas[paso - 1].ilustracion;
   const parada = destinos.find(d => d.id === progreso.destino);
-  panel.innerHTML = `<div class="portal-carta">
+  const retomar = l ? `<a class="reanudar-estudio" href="#${t.id}/${paso}">Continuar · ${preguntas ? posicion : t.escenas[paso-1].titulo}</a>` : '';
+  panel.innerHTML = `${portadaPersonal(progreso,retomar)}<div class="portal-carta">
       ${movil ? `<div class="mecanismo-carta" aria-hidden="true">
         <svg viewBox="-100 -100 200 200"><circle r="97"/><circle r="94" stroke-width="4" stroke-dasharray="1 4.9"/>
           <circle r="87" stroke-dasharray="26 3 5 3"/><circle r="75"/>
@@ -50,7 +52,7 @@ export function inicio({ panel, progreso, movil }) {
       ${credencial(progreso)}
       ${repasar ? `<a class="atajo" href="#repaso/breve">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 6 14-3 5 20-14 3zM20 5l9 2-5 22-15-3M10 12l7-1.5M11 16l5-1"/></svg>
-        <span>Repaso breve<small>${repasar === 1 ? 'Queda una tarjeta para hoy' : repasar > 3 ? '3 tarjetas de las ' + repasar + ' pendientes' : repasar + ' tarjetas para hoy'}</small></span>
+        <span>Repaso breve<small>${repasar === 1 ? 'Queda una tarjeta para hoy' : repasar > 3 ? 'Repasar 3 de ' + repasar : repasar + ' tarjetas para hoy'}</small></span>
       </a>` : ''}
       <a class="atajo minutos" href="#minuto/${(siguiente ?? minutos[0]).id}">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h20M6 28h20M9 4v4q0 5 7 8 7-3 7-8V4M9 28v-4q0-5 7-8 7 3 7 8v4M10 9h12M11 25l5-4 5 4"/></svg>

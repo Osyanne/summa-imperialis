@@ -1,5 +1,5 @@
 import { cargaAlVer } from './arte.js';
-import { buscar } from '../logica.js';
+import { resultados, filtros } from './busqueda.js';
 import { historia } from '../contenido/historia.js';
 import { pueblos } from '../contenido/pueblos.js';
 import { $, TIPOS, abreFicha, archivo as fichas, escenasArchivo, miniatura, listaLegiones } from './comun.js';
@@ -23,6 +23,8 @@ export function archivo({ panel }, { id }) {
   const coleccion = colecciones.some(([k]) => k === id) ? id : 'pueblos';
   panel.innerHTML = `<p class="orden">Adeptus Administratum</p><h2 tabindex="-1">Archivo imperial</h2>
     <label class="busca"><span class="oculto">Buscar en el archivo</span><input type="search" placeholder="Busca en todo el archivo" autocomplete="off" enterkeyhint="search"></label>
+    ${filtros}
+    <div class="rutas-estudio"><a href="#academia">Academia imperial</a><a href="#escalas">Escalas de poder</a><a href="#academia/guardados">Mis marcas</a></div>
     <nav class="colecciones" aria-label="Colecciones">
       ${colecciones.map(([k, nombre]) =>
         `<a href="#archivo${k === 'pueblos' ? '' : '/' + k}"${k === coleccion ? ' aria-current="page"' : ''}>${nombre}</a>`).join('')}
@@ -31,6 +33,7 @@ export function archivo({ panel }, { id }) {
   const campo = $('input', panel);
   const lista = () => {
     const q = campo.value.trim(), resultado = $('.fichas', panel);
+    $('.filtra', panel).hidden = !q;
     if (!q && coleccion === 'pueblos') {
       $('.cuantas', panel).textContent = 'Elige un pueblo para ver sus facciones, aliados y figuras clave.';
       resultado.innerHTML = porPueblo();
@@ -41,7 +44,7 @@ export function archivo({ panel }, { id }) {
     }
     if (!q && coleccion === 'legiones') {
       $('.cuantas', panel).textContent = '18 Legiones · 9 por bando';
-      resultado.innerHTML = listaLegiones(true);
+      resultado.innerHTML = '<nav class="rutas-estudio"><a href="#archivo/legiones-astartes" data-ficha="legiones-astartes">Organización de las Legiones</a><a href="#archivo/codex-astartes" data-ficha="codex-astartes">Codex Astartes</a></nav>' + listaLegiones(true);
       return;
     }
     if (!q && coleccion === 'historia') {
@@ -57,9 +60,7 @@ export function archivo({ panel }, { id }) {
       resultado.innerHTML = Object.entries(TIPOS).map(([tipo, nombre]) => grupo(nombre, seleccion.filter(f => f.tipo === tipo))).join('');
       return;
     }
-    const hay = buscar(fichas, q), escenas = buscar(escenasArchivo, q);
-    $('.cuantas', panel).textContent = `${hay.length} ficha${hay.length === 1 ? '' : 's'} · ${escenas.length} escena${escenas.length === 1 ? '' : 's'} en todo el archivo`;
-    resultado.innerHTML = grupo('Registros', hay) + grupo('Escenas del curso', escenas) || '<p>Prueba con otro nombre o con una sola palabra.</p>';
+    resultados(panel, q);
   };
   let dejaDeObservar;
   const muestra = () => {
@@ -68,6 +69,7 @@ export function archivo({ panel }, { id }) {
     dejaDeObservar = cargaAlVer(panel);
   };
   campo.addEventListener('input', muestra);
+  $('.filtra select',panel).onchange = muestra;
   muestra();
   if (id && !colecciones.some(([k]) => k === id)) abreFicha(id);
   return { salir: () => dejaDeObservar?.() };

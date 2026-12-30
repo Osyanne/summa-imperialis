@@ -16,6 +16,10 @@ import { archivo } from './vistas/archivo.js';
 import { repaso } from './vistas/repaso.js';
 import { iniciaSonido } from './vistas/sonido.js';
 import { iniciaSello } from './vistas/sello.js';
+import { iniciaMarcas } from './vistas/marcas.js';
+import { iniciaBusqueda } from './vistas/busqueda.js';
+import { academia } from './vistas/academia.js';
+import { escalas } from './vistas/escalas.js';
 
 const ruta = $('.ruta'), saltar = $('.saltar'), menu = $('.menu');
 const opciones = new URLSearchParams(location.search);
@@ -30,8 +34,11 @@ const ctx = {
     ctx.escena.calidadMovil(valor);
     try { almacen?.setItem('umbral.graficos', valor); } catch { /* Solo para esta visita. */ }
   },
-  guarda() {
+  guardaEstudio() {
     $('.aviso').hidden = guardar(almacen, ctx.progreso);
+  },
+  guarda() {
+    ctx.guardaEstudio();
     if (movil) ascenso();
     cuenta();
   },
@@ -48,6 +55,7 @@ let elegido = temaInicial(ctx.progreso, temas), porCelebrar = -1, visto = '', vi
 let regreso = null;
 const secciones = { reliquias, historiador, temas: indice, epocas, archivo, repaso, explorar };
 const paginas = { mapa, altar, ...secciones };
+const estudio = { academia, escalas };
 
 // La dirección manda, y así funciona el botón de atrás: `#` es el mapa, `#tema` su arco, `#tema/2` su segunda escena,
 // `#tema/preguntas` el cuestionario y `#tema/resultado` su último resultado.
@@ -55,6 +63,7 @@ function lugar() {
   let hash;
   try { hash = decodeURIComponent(location.hash.slice(1)); } catch { hash = ''; }
   const [id, parte, faccion, referencia] = hash.split('/');
+  if (Object.hasOwn(estudio,id)) return { modo:'archivo', seccion:id, id:parte, detalle:faccion };
   if (id === 'tactica' && parte === 'isstvan-v') return {
     modo: 'explorar', campana: true, tactica: true, fase: faccion, mando: referencia,
   };
@@ -111,7 +120,7 @@ function pinta() {
     ctx.sonido.navegar(l.modo);
     if ($('.ventana').open) $('.ventana').close();
     panel.className = 'panel'; panel.style.removeProperty('--espera'); panel.ariaLive = l.modo === 'mapa' ? 'polite' : 'off'; // al girar el mapa se lee el tema
-    const render = !escena && l.modo === 'mapa' ? inicio :
+    const render = l.seccion ? estudio[l.seccion] : !escena && l.modo === 'mapa' ? inicio :
       paginas[l.modo] ?? (l.minuto ? minuto : l.n ? lee : l.parte === 'resultado' ? resumen : preguntas);
     vista = render(lecturaMovil ? { ...ctx, escena: null } : ctx, l);
     estadoDescarga();
@@ -223,5 +232,7 @@ async function abre() {
   addEventListener('hashchange', pinta);
   pinta();
 }
+iniciaMarcas(ctx);
+iniciaBusqueda();
 preparaDescarga();
 abre();

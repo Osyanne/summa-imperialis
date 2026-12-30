@@ -9,7 +9,7 @@ export const pueblos = [
     ['Pueblo y ramas', 'aeldari asur drukhari'], ['Una alianza entre ramas', 'ynnari'],
   ]],
   ['Necrones', 'necrones', 'Dinastías enfrentadas por el mando', [
-    ['Origen', 'necrones'], ['Dinastías', 'sautekh szarekhan'], ['Soberanos', 'imotekh rey-silente'],
+    ['Origen', 'necrontyr necrones biotransferencia'], ['Dinastías', 'sautekh szarekhan'], ['Soberanos', 'imotekh rey-silente trazyn'],
   ]],
   ['Orkos', 'orkos', 'Clanes y grandes campañas', [
     ['Pueblo y campañas', 'orkos waaagh'], ['Clanes', 'goffs lunas-malvadas'], ['Caudillo', 'ghazghkull'],

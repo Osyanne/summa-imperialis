@@ -1,6 +1,8 @@
 import { NUMEROS, temas } from '../contenido/temas.js';
 import { baraja, faltan, pendientes, responder, resultado } from '../logica.js';
 import { lamina } from './arte.js';
+import { marcas } from './marcas.js';
+const manual = '<a class="enlace manual" href="#academia/guardados">Mis marcas de lectura →</a>';
 import { $, calma, prosa, sello } from './comun.js';
 
 const todas = new Map(temas.flatMap((t, i) => (t.preguntas ?? []).map(p => [p.id, { ...p, tema: i }])));
@@ -29,7 +31,7 @@ export function repaso({ panel, progreso, guarda }, { id }) {
     const practicaLibre = faltanHoy ? `<a class="boton" href="#repaso">Seguir repasando (${faltanHoy})</a>`
       : errores.length ? `<a class="boton" href="#repaso/fallos">Practicar fallos (${errores.length})</a>` : '';
     panel.innerHTML = `${lamina((tema ?? temas[0]).portada)}
-      <h2 tabindex="-1">${titulo}</h2><p>${mensaje}</p>
+      <h2 tabindex="-1">${titulo}</h2><p>${mensaje}</p>${manual}
       <div class="acciones">${practica ? volver : practicaLibre}<a class="boton${practica || practicaLibre ? ' discreto' : ''}" href="#">${breve ? 'Volver al inicio' : 'Volver al mapa'}</a></div>`;
   };
   const carta = () => {
@@ -42,7 +44,7 @@ export function repaso({ panel, progreso, guarda }, { id }) {
         <div class="cara dorso" inert><p class="respuesta" tabindex="-1">${p.opciones[0]}</p><p>${prosa(p.porque)}</p><p class="sale"><a href="#${temas[p.tema].id}/${p.escena}">Volver a leer la escena</a></p>${sello()}</div>
       </div></div>
       <div class="acciones" inert><button class="boton discreto" type="button">No la sabía</button><button class="boton" type="button">La sabía</button></div>
-      ${practica ? volver : ''}`;
+      ${marcas('pregunta-'+p.id)}${manual}${practica ? volver : ''}`;
     const c = $('.carta', panel), [frente, dorso] = c.children, botones = $('.acciones', panel);
     frente.addEventListener('click', () => {
       c.classList.add('vuelta'); frente.inert = true; dorso.inert = botones.inert = false;

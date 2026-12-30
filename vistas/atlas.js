@@ -1,4 +1,5 @@
 import { eras, indiceEra } from '../contenido/eras.js';
+import { marcas as aprendizaje } from './marcas.js';
 import { frentes, frenteEn, focos } from '../contenido/frentes.js';
 import { plantilla, fronteras } from '../escena/fronteras.js';
 import { $, abre, notas } from './comun.js';
@@ -146,7 +147,8 @@ export function atlas({ panel, progreso, guarda }, lugar) {
         <p>${fase?.texto ?? 'La carta no recoge actividad de este grupo en la época elegida.'}</p>
         ${ausente ? `<button type="button" class="enlace ir-fase">Ver en ${eras[primera].nombre} →</button>` : ''}
         <button type="button" class="enlace soltar">Ver todas</button>` : ''}
-      <h3>${era.nombre}</h3><p>${era.cambio}</p>
+      ${fase ? aprendizaje('frente-'+era.id+'-'+grupo) : ''}
+      <h3>${era.nombre}</h3><p>${era.cambio}</p>${aprendizaje('atlas-'+era.id,!!fase)}
       <div class="enlaces-atlas">${enlace}${relato}</div>`;
     if (ausente) ver('.ir-fase').onclick = () => salta(primera);
     if (grupo) ver('.soltar').onclick = () => elige('');

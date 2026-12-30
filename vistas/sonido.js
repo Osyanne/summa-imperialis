@@ -218,6 +218,7 @@ export function iniciaSonido(almacen) {
   };
 
   return {
+    get ritmo() { return ajustes.ritmo; },
     confirmar() {
       if (ajustes.vibracion) {
         if (location.origin === 'https://appassets.androidplatform.net') {

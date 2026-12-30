@@ -107,7 +107,7 @@ def hud(browser, url):
     v('[data-seleccion=corax]').tap()
     expect(v('.holomesa')).to_have_attribute('data-altura','0')
     expect(v('.perspectiva select')).to_have_value('corax')
-    v('.cab-urgall button').tap()
+    v('.cab-urgall button', has_text='Fuentes').tap()
     expect(v('.ventana .fuentes a')).to_have_count(3)
     p.keyboard.press('Escape')
     expect(v('.ventana')).to_be_hidden()

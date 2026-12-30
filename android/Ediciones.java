@@ -25,7 +25,7 @@ final class Ediciones {
     private static final String SITIO = "https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/";
     private static final int MAX_INDICE = 512 * 1024, MAX_RECURSO = 12 * 1024 * 1024;
     private final AssetManager apk;
-    private final File carpeta, indice;
+    private final File carpeta, indice, laminas;
     private final PublicKey publica;
     private final ConnectivityManager redes;
     private final Runnable aviso;
@@ -61,6 +61,7 @@ final class Ediciones {
         redes = contexto.getSystemService(ConnectivityManager.class);
         apk = contexto.getAssets();
         carpeta = contexto.getDir("ediciones", Context.MODE_PRIVATE);
+        laminas = contexto.getDir("laminas", Context.MODE_PRIVATE);
         indice = new File(carpeta, "edicion.json");
         publica = KeyFactory.getInstance("EC").generatePublic(
             new X509EncodedKeySpec(lee(apk.open("publica.der"), 1024)));
@@ -114,11 +115,59 @@ final class Ediciones {
 
     String estado() {
         int enUso = actual.numero;
+        org.json.JSONArray locales = new org.json.JSONArray();
+        String[] nombres = laminas.list();
+        if (nombres != null) for (String n : nombres) {
+            if (n.startsWith("!")) locales.put(n.replace('!', '/'));
+        }
         return "{\"actual\":" + enUso + ",\"nueva\":" + (lista.numero > enUso)
+              + ",\"laminas\":" + locales
               + ",\"base\":" + base.numero + ",\"proxima\":" + lista.numero
               + ",\"aplicacion\":" + JSONObject.quote(aplicacion)
               + ",\"actualizado\":" + actualizado
               + ",\"estado\":" + JSONObject.quote(estado) + "}";
+    }
+
+    // Nunca se aceptan hosts, consultas ni rutas de disco desde el documento.
+    private File obra(String ruta) throws IOException {
+        if (ruta.length() > 220 || !ruta.matches("/(?:[a-zA-Z0-9_-]+/)*[a-zA-Z0-9_-]+[.](jpg|png|webp)"))
+            throw new IOException();
+        return new File(laminas, ruta.replace('/', '!'));
+    }
+
+    InputStream imagen(String ruta) throws IOException {
+        return new FileInputStream(obra(ruta));
+    }
+
+    String guardarImagen(String ruta) throws IOException {
+        File destino = obra(ruta);
+        if (destino.isFile()) return "lista";
+        Network red = redes.getActiveNetwork();
+        NetworkCapabilities caps = red == null ? null : redes.getNetworkCapabilities(red);
+        if (caps == null || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return "wifi";
+        String calidad = ruta.startsWith("/articles/") ? "" : "?width=1600&format=webp";
+        URL url = new URL("https://assets.warhammer-community.com" + ruta + calidad);
+        HttpURLConnection con = (HttpURLConnection) red.openConnection(url);
+        try {
+            con.setInstanceFollowRedirects(false);
+            con.setConnectTimeout(9000);
+            con.setReadTimeout(18000);
+            con.setUseCaches(false);
+            if (con.getResponseCode() != 200) throw new IOException();
+            long tam = con.getContentLengthLong();
+            if (tam > MAX_RECURSO || destino.getParentFile().getUsableSpace() < MAX_RECURSO * 2L) throw new IOException();
+            byte[] datos = lee(con.getInputStream(), MAX_RECURSO);
+            if (tam >= 0 && datos.length != tam) throw new IOException();
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeByteArray(datos, 0, datos.length, o);
+            if (o.outWidth <= 0 || o.outHeight <= 0 || (long)o.outWidth*o.outHeight > 64000000L
+                    || !("image/jpeg".equals(o.outMimeType) || "image/png".equals(o.outMimeType)
+                      || "image/webp".equals(o.outMimeType))) throw new IOException();
+            guarda(destino, datos);
+            return "lista";
+        } finally { con.disconnect(); }
     }
 
     static byte[] lee(InputStream entrada, int maximo) throws IOException {
@@ -150,7 +199,7 @@ final class Ediciones {
     }
 
     private void guarda(File destino, byte[] datos) throws IOException {
-        File temporal = File.createTempFile("tmp", null, carpeta);
+        File temporal = File.createTempFile("tmp", null, destino.getParentFile());
         try {
             try (FileOutputStream out = new FileOutputStream(temporal)) {
                 out.write(datos);

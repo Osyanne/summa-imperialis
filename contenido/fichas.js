@@ -7,6 +7,7 @@ import { fichasHistoria } from './historia.js';
 
 // Fichas del archivo. `resumen` es una frase para la lista y el buscador; `ver` enlaza fichas vecinas.
 // `tipo`: 'faccion', 'personaje', 'lugar' o 'concepto'. Los sucesos viven en sucesos.js.
+import { amplia, guias } from './guias.js';
 export const fichas = conLegiones([
   // ── Facciones y razas ──
   {
@@ -215,4 +216,5 @@ export const fichas = conLegiones([
   ...fichasFronteras,
   ...fichasHistoria,
   ...ramas,
-]);
+  ...guias,
+]).map(amplia);

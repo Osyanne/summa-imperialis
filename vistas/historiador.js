@@ -1,4 +1,5 @@
 import { encargos } from '../contenido/encargos.js';
+import { marcas } from './marcas.js';
 import { temas, NUMEROS } from '../contenido/temas.js';
 import { sesionBreve } from '../contenido/minutos.js';
 import { baraja, expediente, rangos, sellar } from '../logica.js';
@@ -101,7 +102,7 @@ export function historiador({ panel, progreso, guarda, sonido }, { id }) {
       <div class="pliego">
         ${caso.audio ? `<button class="escuchar-parte" type="button">▶ Escuchar al escriba · 0:26</button>
           <audio preload="none" src="${caso.audio}"></audio><p class="error-parte" role="status"></p>` : ''}
-        <p class="informe">${caso.informe}</p>
+        <p class="informe">${caso.informe}</p>${marcas('encargo-'+caso.id)}
         <p class="rubrica">Registros del Administratum</p>
         <div class="pruebas">${caso.fuentes.map(referencia).join('')}</div>
         <section class="dictamen" aria-live="polite"></section>

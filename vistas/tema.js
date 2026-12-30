@@ -3,7 +3,9 @@ import { minutos, anotaMinuto, elegida, sesionBreve } from '../contenido/minutos
 import { baraja, marcarLectura, lectura, temaInicial, resultado } from '../logica.js';
 import { lecturas } from '../contenido/lecturas.js';
 import { lamina } from './arte.js';
-import { $, abreNotas, archivo, botonNotas, pasajes, prosa, sello } from './comun.js';
+import { $, abreNotas, archivo, botonNotas, marco, pasajes, prosa, sello } from './comun.js';
+import { idEscena } from '../contenido/biblioteca.js';
+import { marcas } from './marcas.js';
 
 function profundizar(i, n) {
   const id = lecturas[temas[i].id][n - 1], f = archivo.find(f => f.id === id);
@@ -46,7 +48,7 @@ export function minuto(ctx, { i, minuto: id }) {
     <p class="orden">Un minuto de lore <span>· ${indice + 1}/${minutos.length}</span>${escuchar}</p>
     <span class="pasos" aria-hidden="true"></span>
     <h2 tabindex="-1">${e.titulo}</h2>
-    <div class="cuerpo"><p class="aviso-voz" role="status"></p><p class="capitular">${prosa(e.texto)}</p>
+    <div class="cuerpo"><p class="aviso-voz" role="status"></p>${marco(idEscena(i,n))}<p class="capitular">${prosa(e.texto)}</p>${marcas(idEscena(i,n))}
     <h3 class="adivina">${m.pregunta}</h3>${opciones(lista)}<div class="cuenta" role="status"></div></div>
     <div class="acciones">${botonNotas(e)}</div>`;
   const caja = $('.opciones', panel);
@@ -87,7 +89,7 @@ export function lee(ctx, { i, n, consulta }) {
   const pinta = () => {
     const intento = intentos[n], falta = e.adivina && !intento, ultima = n === escenas.length;
     panel.innerHTML = `${lamina(e.ilustracion)}${cabecera(i, 'Escena', n, escenas.length)}<h2 tabindex="-1">${e.titulo}</h2>
-      <div class="cuerpo"><p class="aviso-voz" role="status"></p><p class="capitular">${prosa(e.texto)}</p>
+      <div class="cuerpo"><p class="aviso-voz" role="status"></p>${marco(idEscena(i,n))}<p class="capitular">${prosa(e.texto)}</p>${marcas(idEscena(i,n))}
       ${e.adivina ? `<h3 class="adivina">${e.adivina.pregunta}</h3>${falta ? opciones(e.adivina.opciones) : `<div class="cuenta ${intento === e.adivina.opciones[0] ? 'acierto' : 'error'}"><p class="veredicto">${intento === e.adivina.opciones[0] ? `${sello()}Lo has adivinado.` : `La respuesta es «${e.adivina.opciones[0]}».`}</p><p>${prosa(e.adivina.cuenta)}</p></div>`}` : ''}</div>
       <div class="acciones"><a class="boton discreto" href="#${id}${n > 1 ? `/${n - 1}` : ''}" data-cambia>Atrás</a>${falta ? '' : `${botonNotas(e)}<a class="boton" href="#${id}/${ultima ? 'preguntas' : n + 1}" data-cambia>${ultima ? 'Preguntas' : 'Seguir'}</a>`}</div>`;
     if (!falta) $('.cuerpo', panel).insertAdjacentHTML('beforeend', pasajes(e) + profundizar(i, n));
@@ -128,7 +130,7 @@ export function preguntas(ctx, { i }) {
     ctx.guarda();
     const p = lista[n], buena = p.opciones[0];
     plano = escenas[p.escena - 1].plano;
-    panel.innerHTML = `${lamina(escenas[p.escena - 1].ilustracion)}${cabecera(i, 'Pregunta', n + 1, lista.length)}<h2 class="larga" tabindex="-1">${p.pregunta}</h2>
+    panel.innerHTML = `${lamina(escenas[p.escena - 1].ilustracion)}${cabecera(i, 'Pregunta', n + 1, lista.length)}<h2 class="larga" tabindex="-1">${p.pregunta}</h2>${marcas('pregunta-'+p.id)}
       <div class="cuerpo">${opciones(p.opciones)}<div class="porque" role="status"></div></div><div class="acciones"></div>`;
     const caja = $('.opciones', panel);
     const explica = elegida => {

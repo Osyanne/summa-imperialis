@@ -3,6 +3,7 @@ import { NUMEROS, temas } from '../contenido/temas.js';
 import { dondeSale, lectura, resultado, temaInicial } from '../logica.js';
 import { cargaAlVer, imagen, lamina } from './arte.js';
 import { $, abreNotas, arteFicha, botonNotas, calma, letras, relato, sello } from './comun.js';
+import { marcas } from './marcas.js';
 import { botonDescarga } from './descarga.js';
 import { credencial } from './historiador.js';
 
@@ -67,7 +68,7 @@ export function altar({ panel, escena, progreso, movil }, { i }) {
   const nota = resultado(progreso, temas[i]);
   panel.style.setProperty('--espera', calma || !escena || movil ? '0ms' : '1100ms');
   panel.innerHTML = `<p class="orden">Volumen ${NUMEROS[i]}${id in progreso.temas ? '<span> · Terminado</span>' : ''}</p><h2 tabindex="-1">${movil ? titulo : letras(titulo)}</h2>
-    <p class="credito">${escenas.length} escenas y ${preguntas.length} preguntas</p>
+    <p class="credito">${escenas.length} escenas y ${preguntas.length} preguntas</p>${marcas('volumen-'+id)}
     <div class="acciones">${l ? continuar(l) : `<a class="boton" href="#${id}/1">${id in progreso.temas ? 'Volver a leerlo' : 'Entrar en el cuadro'}</a>`}<a class="boton discreto" href="#">Volver al inicio</a></div>
     ${l || nota ? `<div class="otras">${l ? `<a class="enlace" data-reinicia href="#${id}/1">Empezar de nuevo</a>` : ''}
       ${nota ? `<a class="enlace" href="#${id}/resultado">Ver resultado · ${nota.aciertos} de ${preguntas.length}</a>` : ''}</div>` : ''}
@@ -106,7 +107,7 @@ export function epocas({ panel, escena }, { id }) {
       <header aria-live="polite"><p class="orden">${s.fecha}</p>
         <h2 tabindex="-1">${letras(s.nombre)}</h2></header>
       <div class="cuerpo" ${escena ? 'tabindex="0" role="region" aria-label="Historia de la época"' : ''}>
-        ${relato(s)}
+        ${relato(s)}${marcas(s.id)}
       </div>
       <p class="notas">
         ${escena ? '<button type="button" class="enlace sigue-epoca" hidden></button>' : ''}

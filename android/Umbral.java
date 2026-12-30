@@ -205,9 +205,24 @@ public final class Umbral extends Activity {
                 });
                 return responde("text/plain", 200, new ByteArrayInputStream(new byte[0]), new HashMap<>());
             }
-            if (!"GET".equals(peticion.getMethod())) return error();
             String ruta = uri.getPath();
             if (ruta == null || !ruta.startsWith("/")) return error();
+            if (ruta.startsWith("/__galeria/") && !peticion.isForMainFrame()) {
+                String lamina = ruta.substring("/__galeria".length());
+                try {
+                    if ("POST".equals(peticion.getMethod())) {
+                        String resultado = ediciones.guardarImagen(lamina);
+                        return responde("text/plain", 200, new ByteArrayInputStream(
+                            resultado.getBytes(StandardCharsets.UTF_8)), new HashMap<>());
+                    }
+                    if ("GET".equals(peticion.getMethod())) {
+                        String mime = lamina.startsWith("/articles/") ? tipo(lamina) : "image/webp";
+                        return responde(mime, 200, ediciones.imagen(lamina), new HashMap<>());
+                    }
+                } catch (IOException | SecurityException e) { return error(); }
+                return error();
+            }
+            if (!"GET".equals(peticion.getMethod())) return error();
             ruta = ruta.equals("/") ? "index.html" : ruta.substring(1);
             Map<String, String> cab = new HashMap<>();
             if (ruta.equals("__estado") || ruta.equals("__buscar")) {

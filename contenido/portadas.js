@@ -143,6 +143,9 @@ export const portadas = {
 
 // Una ficha puede remitir a una lámina sobre su facción, lugar o época.
 const contexto = {
+  necrontyr: 'necrones', biotransferencia: 'ctan',
+  orikan: 'necrones', 'kor-phaeron': 'calth', cawl: 'forja', dante: 'sanguinius', ruina: 'ojo-del-terror',
+  'codex-astartes': 'capitulos', 'legiones-astartes': 'cruzada',
   drukhari: 'arconte',
   'ancestrales': 'guerra-en-el-cielo',
   'guerreros-del-trueno': 'emperador',
@@ -179,6 +182,7 @@ export const ilustracionDe = id => {
   const clave = relacionados[id] ?? id;
   return obras[contexto[clave] ?? clave];
 };
+export const catalogoArte = [...new Set(Object.values(obras).map(o => o.ruta))];
 export function urlArte(obra, ancho) {
   const url = 'https://assets.warhammer-community.com' + obra.ruta;
   // Los artículos antiguos sirven el mismo JPG a todos los tamaños. Una URL

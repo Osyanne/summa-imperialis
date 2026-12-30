@@ -1,5 +1,17 @@
 # Summa Imperialis
 
+## Aprender a tu ritmo
+
+[Academia imperial](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#academia) · [Mis marcas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#academia/guardados) · [Comparar primarcas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#escalas/3)
+
+La lupa acepta nombres o preguntas, también sin conexión en la aplicación instalada. Prueba «¿Qué hizo Erebus en Calth?» para abrir el parte de la XVII Legión. Los extractos proceden del archivo local. Los expedientes separan **Legión** de **Primarca**. Cada uno tiene su propia marca.
+
+En **Épocas** y en los volúmenes, abre **Nombres y conceptos** para orientarte. En la **Academia** elige cualquier lección o una sesión de 1, 3, 5, 10 o 15 minutos. Las duraciones son aproximadas. Puedes interrumpir una sesión, retomarla y escuchar las grabaciones disponibles sin mover el marcador del curso.
+
+Solo tú eliges **Lo conozco** y **Quiero repasar**. Pulsa otra vez para quitar la marca. Las consultas y el tiempo de lectura activa adaptan las recomendaciones en este dispositivo. El tiempo deja de contar al perder el foco, al ocultar la página o después de 90 segundos sin actividad. Tus marcas y las tarjetas programadas de Repaso se conservan por separado.
+
+En **Escalas de poder**, las valoraciones son interpretaciones. El comparador permite contrastar dos etapas del mismo primarca o dos rivales. En Isstvan V, el primer despliegue llega al segundo de pulsar ▶. El resto de fases avanzan cada 3, 4 o 7 segundos según el ritmo elegido. La lectura de un parte pausa la reproducción.
+
 [Abrir Summa Imperialis](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/) · [Descargar el APK](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) · [Explorar las Legiones](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#archivo/legiones) · [Recorrer las épocas](https://umbral-archivo-40k.trustworthykoala33.chatgpt.site/#epocas)
 
 Guía interactiva en español para empezar a leer el trasfondo de Warhammer 40.000. Es un proyecto de aficionados, sin afiliación oficial. Los doce volúmenes reúnen 70 escenas, 60 preguntas y un archivo de 105 entradas, con 16 paradas en la línea temporal.
@@ -68,15 +80,15 @@ El águila bicéfala es un dibujo vectorial propio en oro y granate inspirado en
 
 Las escenas, los temas, las fichas y la carta de navegación muestran imágenes directamente desde [Warhammer Community](https://www.warhammer-community.com/). Toca una ilustración en la lectura, el mapa o una ficha para abrirla completa. Toca de nuevo para acercar un detalle y arrastra con el dedo para recorrerlo. El pie identifica lo que se ve y enlaza al artículo de origen. Algunas imágenes muestran la facción, el lugar o la época de la lectura.
 
-Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solo solicita las imágenes cercanas a la vista. La descarga sin conexión de Summa Imperialis excluye esos archivos. Sin red o ante un fallo de carga se muestra la carta galáctica generada por `dibujaCarta` en `escena/carta.js`. Los arcos 3D comparten esa misma textura local.
+Los enlaces de arte se registran en `contenido/portadas.js`. El navegador solicita las imágenes cercanas a la vista. La descarga web sin conexión excluye esos archivos. El APK 1.6 guarda las ilustraciones en el espacio privado del dispositivo por Wi-Fi. Mientras una imagen esté pendiente se muestra la carta galáctica local.
 
 ## Android
 
 ### Aplicación instalada
 
-El APK 1.5 incluye el sello radial, los informes deslizables, el atlas y la campaña desde el primer inicio sin red. Las versiones 1.2 a 1.4 pueden recibir la interfaz por Wi-Fi y ofrecer el enlace **Actualizar APK**. La respuesta táctil nativa del sello requiere el APK 1.5. Instálalo sobre el anterior para conservar tus datos. La dirección web y el identificador del paquete siguen siendo los mismos.
+El APK 1.6 añade la galería sin conexión. Las versiones 1.2 a 1.5 pueden recibir la interfaz por Wi-Fi y ofrecer el enlace **Actualizar APK**. Instálalo sobre el anterior para conservar tus datos. La dirección web y el identificador del paquete siguen siendo los mismos.
 
-[Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye una edición completa para abrir desde el primer arranque en Android 8 o superior con WebView actualizado. La pantalla **Inicio → Summa Imperialis sin conexión** muestra la edición, permite **Buscar actualizaciones** y controla la carga de ilustraciones remotas. Sin conexión, las ilustraciones se sustituyen por la carta galáctica. La aplicación conserva el avance en su propio almacenamiento. El navegador tiene su propio progreso.
+[Summa-Imperialis.apk](https://github.com/Osyanne/summa-imperialis/releases/latest/download/Summa-Imperialis.apk) incluye el texto, los mapas, la Academia y las grabaciones para el primer arranque en Android 8 o superior con WebView actualizado. **Inicio → Summa Imperialis sin conexión** permite buscar actualizaciones, consultar el recuento de imágenes y pausar la descarga. Deja abierta la aplicación con Wi-Fi hasta que la colección esté completa. Si se corta la conexión, al volver se piden solo las pendientes. Los datos del navegador y los de la aplicación se guardan por separado.
 
 Al abrir o reanudar la aplicación con Wi-Fi, Summa Imperialis consulta las publicaciones de este sitio. Comprueba la firma de la edición y descarga los archivos modificados. Si falla una descarga, se conserva la edición actual. Una vez lista, elige **Actualizar ahora** o **Más tarde**. Puedes seguir leyendo y abrirla desde **Summa Imperialis sin conexión** o al reiniciar la aplicación. Un aviso confirma el cambio una sola vez. La búsqueda con datos móviles es manual. El navegador con copia sin conexión también permite abrir la nueva edición o aplazarla.
 
@@ -164,7 +176,9 @@ Cada pista de las escenas usa el nombre `cronista-TEMA-ESCENA.mp3` con números 
 
 ## Pruebas
 
-- `npm run test:apk` verifica los archivos del APK y simula su uso sin internet en Chrome. Prueba el informe de Cadia, la grabación, la firma, el ascenso y la conservación del progreso.
+- `npm run test:academia` comprueba la búsqueda de Calth sin red, las marcas por pestaña, la narración de El pacto, la reanudación de sesiones, el comparador y el tiempo de las siete fases de Isstvan V.
+
+- `npm run test:apk` verifica los archivos del APK y simula su uso sin internet en Chrome. Prueba el informe de Cadia, la grabación, la firma, el ascenso y la conservación del progreso. Simula también una galería parcial que se reanuda al recuperar el Wi-Fi. La descarga nativa y la fluidez del mapa se comprueban en Android.
 
 - `npm test` ejecuta las pruebas de lógica y contenido con Node.js.
 - `npm run test:anillo` requiere Chrome con WebGL, Python y Playwright. Comprueba la apertura, la nitidez al soltar la pieza, las doce reliquias y el reposo. También prueba el anillo anterior con `?anillo`, disponible para comparar el rendimiento. Las mediciones corresponden al equipo que ejecuta Chrome con pantalla móvil emulada.

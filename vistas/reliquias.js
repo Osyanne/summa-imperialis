@@ -1,5 +1,6 @@
 import { NUMEROS, temas } from '../contenido/temas.js';
 import { reliquias as piezas } from '../contenido/reliquias.js';
+import { marcas as aprendizaje } from './marcas.js';
 import { $, prosa } from './comun.js';
 import { imagen } from './arte.js';
 import { temaInicial } from '../logica.js';
@@ -33,7 +34,7 @@ export function reliquias({ panel, progreso }, { id }) {
     marcas.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     $('article', panel).innerHTML = `<p class="orden">Volumen ${NUMEROS[i]} · ${t.titulo}</p>
       <h2 tabindex="-1">${obra.nombre}</h2>
-      <p>${prosa(obra.dato)}</p>
+      <p>${prosa(obra.dato)}</p>${aprendizaje('reliquia-'+t.id)}
       <div class="acciones"><a class="boton" href="#${t.id}">Abrir volumen</a>
       <a class="enlace" href="${obra.referencia}" target="_blank" rel="noopener noreferrer">Fuente ↗</a></div>
       <small>Pieza simbólica de Summa Imperialis</small>`;

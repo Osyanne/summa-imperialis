@@ -3,23 +3,38 @@ import { urlArte } from '../contenido/portadas.js';
 // La carta estelar local se puede ver también si el servidor de arte falla.
 const carta = 'recursos/arte/galaxia.jpg';
 let enLinea = true;
+const locales = new Set();
+const rutaDe = url => new URL(url).pathname;
+function origen(url) {
+  const ruta = rutaDe(url);
+  if (locales.has(ruta)) return '/__galeria' + ruta;
+  return enLinea && navigator.onLine ? url : carta;
+}
+export function registraLaminas(rutas) {
+  let cambio = false;
+  for (const ruta of rutas) {
+    if (!locales.has(ruta)) { locales.add(ruta); cambio = true; }
+  }
+  if (cambio) permiteIlustraciones(enLinea);
+}
 export function permiteIlustraciones(permite) {
   enLinea = permite;
   for (const img of document.querySelectorAll('img[data-remota][src]')) {
-    img.src = permite && navigator.onLine ? img.dataset.remota : carta;
+    const ruta = origen(img.dataset.remota);
+    if (img.getAttribute('src') !== ruta) img.src = ruta;
   }
 }
 export function imagen(obra, clase = '', ancho = 960, diferida = false) {
   const url = urlArte(obra, ancho);
   return `<img class="arte ${clase}" alt="" style="object-position:${obra.foco}" decoding="async"
     loading="${diferida ? 'lazy' : 'eager'}" referrerpolicy="no-referrer" data-remota="${url}"
-    ${diferida ? '' : `src="${enLinea && navigator.onLine ? url : carta}"`}>`;
+    ${diferida ? '' : `src="${origen(url)}"`}>`;
 }
 
 // En móvil, loading="lazy" llega a pedir los 18 retratos de una sola vez.
 // Cada lista solo anticipa las filas que están a punto de aparecer.
 export function cargaAlVer(raiz) {
-  const carga = img => { img.src = enLinea && navigator.onLine ? img.dataset.remota : carta; };
+  const carga = img => { img.src = origen(img.dataset.remota); };
   const pendientes = raiz.querySelectorAll('img[data-remota]:not([src])');
   if (!pendientes.length || !('IntersectionObserver' in window)) {
     pendientes.forEach(carga);
@@ -57,7 +72,7 @@ document.addEventListener('error', ({ target }) => {
 window.addEventListener('online', () => {
   if (!enLinea) return;
   for (const img of document.querySelectorAll(`img[data-remota][src="${carta}"]`)) {
-    img.src = img.dataset.remota;
+    img.src = origen(img.dataset.remota);
   }
 });
 
@@ -102,11 +117,11 @@ document.addEventListener('click', e => {
   if (url.searchParams.has('width')) url.searchParams.set('width', 1600);
   img.dataset.remota = url.href;
   img.onload = () => {
-    if (img.src !== url.href) return;
+    if (img.getAttribute('src') === carta) return;
     visor.querySelector('.sin-arte').hidden = true;
     img.alt = pie;
   };
-  if (enLinea && navigator.onLine) img.src = url.href;
+  if (origen(url.href) !== carta) img.src = origen(url.href);
   else respaldo(img);
   const restablece = () => {
     if (lupa.getAttribute('aria-pressed') === 'true') lupa.click();

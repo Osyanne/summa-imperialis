@@ -10,6 +10,7 @@
     "test:apk": "python pruebas/apk.py",
     "test:navegador": "python pruebas/recorrido.py",
     "test:hud": "python pruebas/hud.py",
+    "test:academia": "python pruebas/academia.py",
     "test:anillo": "python pruebas/anillo.py"
   }
 }

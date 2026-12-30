@@ -1,3 +1,4 @@
+import { marcas as aprendizaje } from './marcas.js';
 import { destinos, rutas } from '../contenido/atlas.js';
 import { territorios } from '../contenido/territorios.js';
 import { NUMEROS, temas } from '../contenido/temas.js';
@@ -75,7 +76,7 @@ export function explorar(ctx, lugar) {
       ${lamina(arteFicha(ficha.id), 'grabado')}
       <p class="orden">${rutas[d.ruta]}</p><h2 tabindex="-1">${d.nombre}</h2>
       <small class="region">${informe.clase}</small>
-      <p class="relato">${d.texto}</p>
+      <p class="relato">${d.texto}</p>${aprendizaje('destino-'+d.id)}
       <section class="informe-carta"><h3>${informe.titulo}</h3>
         <p>${informe.historia}</p><p>${informe.huella}</p>
         <button type="button" class="otro-rumbo">${informe.rumbo} · ${destinos.find(x => x.id === informe.enlace).nombre} →</button>

@@ -1,5 +1,6 @@
 import { batallas } from '../contenido/campana.js';
 import { fases, fuentes, refuerzos } from '../contenido/isstvan.js';
+import { marcas } from './marcas.js';
 import { $, abre, calma, notas } from './comun.js';
 import { informeMovil } from './informe.js';
 import { despliega, terreno } from './urgall.js';
@@ -21,6 +22,7 @@ const botones = {
 export function tactica({ panel, progreso }, lugar) {
   let n = Math.max(0, fases.findIndex(f => f.id === lugar.fase));
   let elegido = porId(lugar.mando), reproduciendo = false, reloj;
+  const maniobra = 1800;
   const origen = progreso.campana;
   const filtro = origen?.batalla === 'isstvan-v' && porId(origen.legion) ? origen.legion : 'todas';
   const volver = '#campana/' + filtro + '/isstvan-v';
@@ -29,7 +31,13 @@ export function tactica({ panel, progreso }, lugar) {
     <div class="cab-urgall">
       <a href="${volver}">‹ Campaña</a>
       <h2 tabindex="-1">Isstvan V<small>Depresión de Urgall</small></h2>
+      <select class="ritmo-mapa" aria-label="Velocidad de la batalla">
+        <option value="3000">Rápido</option>
+        <option value="4000">Medio</option>
+        <option value="7000">Lento</option>
+      </select>
       <button type="button" aria-haspopup="dialog">Fuentes</button>
+      <button type="button" class="lupa" aria-label="Buscar en Summa Imperialis" data-buscar></button>
     </div>
     <section class="campo" aria-label="Mapa táctico de Isstvan V">
       <div class="urgall">${terreno(mandos)}</div>
@@ -60,6 +68,18 @@ export function tactica({ panel, progreso }, lugar) {
   const ver = s => $(s,panel);
   const plano = ver('.urgall'), texto = ver('.bitacora'), lista = ver('.partes-tacticos');
   const select = ver('.perspectiva select'), play = ver('.reproduce');
+  const ritmo = ver('.ritmo-mapa');
+  const duracion = () => n === 0 ? 1000 : Number(ritmo.value);
+  ritmo.onchange = () => {
+    if (!reloj || n === 0) return;
+    const anterior = reloj.effect.getTiming().duration;
+    const instante = reloj.currentTime ?? 0;
+    reloj.effect.updateTiming({duration: duracion()});
+    // Mantener la maniobra en curso. Ajustar solo la espera que falta.
+    reloj.currentTime = instante <= maniobra ? instante :
+      maniobra + (instante - maniobra) * (duracion() - maniobra) / (anterior - maniobra);
+    if (reproduciendo) preparaMovimiento();
+  };
   const pasos = [...panel.querySelectorAll('.secuencia button')];
   // El orden de batalla no cambia. Conservar las fichas evita reconstruir
   // los once botones, sus nombres y sus enlaces al cambiar de fase.
@@ -78,34 +98,29 @@ export function tactica({ panel, progreso }, lugar) {
   const unidades = [...plano.querySelectorAll('.unidad')];
   let preparacion, reposo;
   function preparaMovimiento() {
+    clearTimeout(preparacion);
+    clearTimeout(reposo);
     if (!hoja || calma || ultima()) return;
     const ahora = fases[n].partes, despues = fases[n+1].partes;
     const pendientes = unidades.filter(b => {
       const id = b.dataset.unidad;
       return ahora[id][0] !== despues[id][0] || ahora[id][1] !== despues[id][1];
     });
-    const restante = reloj.effect.getTiming().duration - reloj.currentTime;
+    const restante = duracion() - (reloj.currentTime ?? 0);
+    const intervalo = Math.min(90, Math.max(0, restante - 120) / Math.max(1, pendientes.length));
     function prepara() {
       pendientes.pop().style.willChange = 'transform';
-      if (pendientes.length) preparacion = setTimeout(prepara, 110);
+      if (pendientes.length) preparacion = setTimeout(prepara, intervalo);
     }
-    if (pendientes.length) preparacion = setTimeout(prepara, Math.max(0, restante - pendientes.length*110 - 260));
+    if (pendientes.length) preparacion = setTimeout(prepara, Math.max(0, restante - pendientes.length*intervalo - 120));
+    if (restante > 4600) reposo = setTimeout(() => {
+      for (const b of unidades) b.style.removeProperty('will-change');
+    }, maniobra + 100);
   }
   function liberaMovimiento() {
     clearTimeout(preparacion);
     clearTimeout(reposo);
-    const activas = unidades.filter(b => b.style.willChange);
-    if (!reproduciendo) {
-      // La última animación conserva su capa por sí misma. No despertar
-      // el mapa con temporizadores una vez terminada la reproducción.
-      for (const b of activas) b.style.removeProperty('will-change');
-      return;
-    }
-    function libera() {
-      activas.pop().style.removeProperty('will-change');
-      if (activas.length) reposo = setTimeout(libera, 110);
-    }
-    if (activas.length) reposo = setTimeout(libera, 1950);
+    if (!reproduciendo) for (const b of unidades) b.style.removeProperty('will-change');
   }
 
   function identifica() {
@@ -129,7 +144,7 @@ export function tactica({ panel, progreso }, lugar) {
     // exactamente el tiempo restante, sin temporizadores en segundo plano.
     if (!reloj) {
       reloj = $('i',pasos[n]).animate(calma ? [{opacity:1},{opacity:1}] :
-        [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration: n ? 12000 : 6500, fill:'forwards'});
+        [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], {duration: duracion(), fill:'forwards'});
       reloj.onfinish = () => { if (reproduciendo) cambia(n + 1); };
     } else reloj.play();
     preparaMovimiento();
@@ -155,10 +170,12 @@ export function tactica({ panel, progreso }, lugar) {
     }
     ver('.version-parte').innerHTML = elegido ?
       `<p>${fase.partes[elegido.id][2]}</p>
-       <a href="#archivo/${elegido.id}" data-ficha="${elegido.id}">${elegido.legion} · Abrir ficha ↗</a>
+       <a href="#archivo/legion-${elegido.id}" data-ficha="legion-${elegido.id}">${elegido.legion} · Abrir ficha ↗</a>
+       ${marcas('fase-'+fase.id+'-'+elegido.id)}
        ${duda ? '<small>El signo XX representa a la Legión. La identidad de cada gemelo es incierta.</small>' : ''}
        <h4>${fase.titulo}</h4><p>${fase.resumen}</p>` :
       `<p>${fase.resumen}</p><p>${fase.detalle}</p>`;
+    ver('.version-parte').insertAdjacentHTML('beforeend', marcas('fase-'+fase.id,!!elegido));
     history.replaceState(null,'', ruta + '/' + fase.id + (elegido ? '/' + elegido.id : ''));
   }
 
@@ -196,9 +213,10 @@ export function tactica({ panel, progreso }, lugar) {
     if (reloj) { reloj.onfinish = null; reloj.cancel(); reloj = null; }
     n = i;
     const f = fases[n];
+    const automatica = reproduciendo;
     if (ultima()) reproduciendo = false;
     liberaMovimiento();
-    despliega(plano, f, mandos, calma ? 0 : reproduciendo ? 1800 : 740);
+    despliega(plano, f, mandos, calma ? 0 : automatica && i ? maniobra : 740);
     ver('.claves').innerHTML = `<span>3 leales</span><span>${f.traicion ? 8 : 4} con Horus</span>${f.traicion ?
       (ultima() ? '<strong>Tras la batalla</strong>' : '<strong>Cerco cerrado</strong>') : '<span>4 de relevo</span>'}`;
     ver('.transporte small').textContent = (n+1) + ' / ' + fases.length + ' · ' + f.tiempo;
@@ -225,6 +243,7 @@ export function tactica({ panel, progreso }, lugar) {
     pausa();
     abre(`<p class="orden">Isstvan V · Herejía de Horus</p><h2 id="titulo-ventana" tabindex="-1">Cómo leer el mapa</h2>
       <p>Los círculos azules indican las Legiones leales. Los rombos rojos señalan las que combaten abiertamente por Horus. El dorado representa a los refuerzos según los ve la primera oleada, hasta la señal de la fortaleza.</p>
+      <p>El primer despliegue empieza al segundo de pulsar ▶. Después, cada fase dura 3 segundos en Rápido, 4 en Medio y 7 en Lento. Puedes cambiar el ritmo en marcha. Abrir un informe pausa el avance hasta que pulses ▶.</p>
       <p>Las flechas muestran ataques, fuego o retiradas. Cada numeral identifica una Legión en su sector. Tócalo para seguir al mando y vuelve a tocarlo para recuperar la vista general. Las dos marcas tachadas indican dónde se perdió contacto con Vulkan y dónde cayó Ferrus.</p>
       <p>El relieve, las distancias y las trayectorias son ilustrativos. Los sectores se ven desde el desembarco. Los partes distinguen las acciones personales de las de subordinados y destacamentos. El signo XX no identifica a un gemelo concreto.</p>
       <p>Las crónicas discrepan sobre la duración. Seguimos la referencia de Warhammer Community para situar la señal hacia la cuarta hora. Los duelos y el bombardeo se agrupan sin fijar su orden exacto. El último cuadro resume también las semanas posteriores.</p>${notas({fuentes})}`);
