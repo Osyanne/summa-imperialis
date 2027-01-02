@@ -1,9 +1,9 @@
 import { batallas } from '../contenido/campana.js';
 import { fases, fuentes, refuerzos } from '../contenido/isstvan.js';
-import { marcas } from './marcas.js';
+import { actualizaMarca, marcas } from './marcas.js';
 import { $, abre, calma, notas } from './comun.js';
 import { informeMovil } from './informe.js';
-import { despliega, terreno } from './urgall.js';
+import { formaciones, terreno } from './urgall.js';
 
 const ruta = '#tactica/isstvan-v';
 const mandos = batallas.find(b => b.id === 'isstvan-v').fuerzas.map(f => f.legion);
@@ -18,6 +18,13 @@ const botones = {
   pausar: ['Pausar batalla', 'M7 5V19H10V5ZM14 5V19H17V5Z'],
   repetir: ['Repetir batalla', 'M3 4V12H11L8 9A6 6 0 1 1 7 15H4A9 9 0 1 0 6 7Z'],
 };
+
+// Los rótulos y los partes solo contienen texto. Conservar sus nodos evita
+// invalidar reglas estructurales y reconstruir los párrafos en cada maniobra.
+function escribe(el, valor) {
+  if (el.firstChild) el.firstChild.data = valor;
+  else el.append(valor);
+}
 
 export function tactica({ panel, progreso }, lugar) {
   let n = Math.max(0, fases.findIndex(f => f.id === lugar.fase));
@@ -41,7 +48,7 @@ export function tactica({ panel, progreso }, lugar) {
     </div>
     <section class="campo" aria-label="Mapa táctico de Isstvan V">
       <div class="urgall">${terreno(mandos)}</div>
-      <div class="claves"></div>
+      <div class="claves"><span>3 leales</span><span>4 con Horus</span><span>4 de relevo</span><strong hidden>Cerco cerrado</strong></div>
     </section>
     <div class="control-batalla" role="group" aria-label="Reproducción de la batalla">
       <div class="secuencia">${fases.map((f,i) =>
@@ -67,6 +74,9 @@ export function tactica({ panel, progreso }, lugar) {
     </section>`;
   const ver = s => $(s,panel);
   const plano = ver('.urgall'), texto = ver('.bitacora'), lista = ver('.partes-tacticos');
+  const informe = ver('.version-parte'), claves = ver('.claves').children;
+  const { unidades, despliega } = formaciones(plano, mandos);
+  const tiempo = ver('.transporte small'), titulo = ver('.transporte h3');
   const select = ver('.perspectiva select'), play = ver('.reproduce');
   const ritmo = ver('.ritmo-mapa');
   const duracion = () => n === 0 ? 1000 : Number(ritmo.value);
@@ -95,7 +105,6 @@ export function tactica({ panel, progreso }, lugar) {
 
   // En WebView, repartir la preparación de las fichas antes de la maniobra
   // evita crear once capas a la vez. En reposo vuelven a compartir una.
-  const unidades = [...plano.querySelectorAll('.unidad')];
   let preparacion, reposo;
   function preparaMovimiento() {
     clearTimeout(preparacion);
@@ -124,8 +133,9 @@ export function tactica({ panel, progreso }, lugar) {
   }
 
   function identifica() {
-    plano.classList.toggle('en-curso', reproduciendo);
     const [nombre,icono] = botones[reproduciendo ? 'pausar' : ultima() ? 'repetir' : 'iniciar'];
+    if (play.title === nombre) return;
+    plano.classList.toggle('en-curso', reproduciendo);
     play.title = nombre;
     play.setAttribute('aria-label',nombre);
     $('path',play).setAttribute('d',icono);
@@ -159,23 +169,27 @@ export function tactica({ panel, progreso }, lugar) {
     else cuenta();
   };
 
-  function perspectiva(cambiaMando = false) {
-    const fase = fases[n];
-    const duda = elegido?.id === 'alpharius';
+  function perspectiva(cambiaMando) {
+    const fase = fases[n], id = 'fase-' + fase.id;
     if (cambiaMando) {
       select.value = elegido?.id ?? '';
-      for (const b of plano.querySelectorAll('.unidad')) {
+      for (const b of unidades) {
         b.setAttribute('aria-pressed', b.dataset.unidad === elegido?.id);
       }
+      informe.innerHTML = (elegido ?
+        `<p></p>
+         <a href="#archivo/legion-${elegido.id}" data-ficha="legion-${elegido.id}">${elegido.legion} · Abrir ficha ↗</a>
+         ${marcas(id+'-'+elegido.id)}
+         ${elegido.id === 'alpharius' ? '<small>El signo XX representa a la Legión. La identidad de cada gemelo es incierta.</small>' : ''}
+         <h4></h4><p></p>` : '<p></p><p></p>') + marcas(id,!!elegido);
+    } else {
+      if (elegido) actualizaMarca($('.marcas',informe), id+'-'+elegido.id);
+      actualizaMarca(informe.lastElementChild, id);
     }
-    ver('.version-parte').innerHTML = elegido ?
-      `<p>${fase.partes[elegido.id][2]}</p>
-       <a href="#archivo/legion-${elegido.id}" data-ficha="legion-${elegido.id}">${elegido.legion} · Abrir ficha ↗</a>
-       ${marcas('fase-'+fase.id+'-'+elegido.id)}
-       ${duda ? '<small>El signo XX representa a la Legión. La identidad de cada gemelo es incierta.</small>' : ''}
-       <h4>${fase.titulo}</h4><p>${fase.resumen}</p>` :
-      `<p>${fase.resumen}</p><p>${fase.detalle}</p>`;
-    ver('.version-parte').insertAdjacentHTML('beforeend', marcas('fase-'+fase.id,!!elegido));
+    const [primero,segundo] = informe.querySelectorAll('p');
+    escribe(primero, elegido ? fase.partes[elegido.id][2] : fase.resumen);
+    escribe(segundo, elegido ? fase.resumen : fase.detalle);
+    if (elegido) escribe($('h4',informe), fase.titulo);
     history.replaceState(null,'', ruta + '/' + fase.id + (elegido ? '/' + elegido.id : ''));
   }
 
@@ -211,23 +225,28 @@ export function tactica({ panel, progreso }, lugar) {
     const inicial = !plano.dataset.fase;
     if (!inicial && !reproduciendo) texto.scrollTop = 0;
     if (reloj) { reloj.onfinish = null; reloj.cancel(); reloj = null; }
+    const previa = fases[n];
     n = i;
     const f = fases[n];
     const automatica = reproduciendo;
     if (ultima()) reproduciendo = false;
     liberaMovimiento();
-    despliega(plano, f, mandos, calma ? 0 : automatica && i ? maniobra : 740);
-    ver('.claves').innerHTML = `<span>3 leales</span><span>${f.traicion ? 8 : 4} con Horus</span>${f.traicion ?
-      (ultima() ? '<strong>Tras la batalla</strong>' : '<strong>Cerco cerrado</strong>') : '<span>4 de relevo</span>'}`;
-    ver('.transporte small').textContent = (n+1) + ' / ' + fases.length + ' · ' + f.tiempo;
-    ver('.transporte h3').textContent = f.titulo;
+    despliega(f, calma ? 0 : automatica && i ? maniobra : 740);
+    if (inicial || previa.traicion !== f.traicion) {
+      escribe(claves[1], (f.traicion ? 8 : 4) + ' con Horus');
+      claves[2].hidden = !!f.traicion;
+      claves[3].hidden = !f.traicion;
+    }
+    if (f.traicion) escribe(claves[3], ultima() ? 'Tras la batalla' : 'Cerco cerrado');
+    escribe(tiempo, (n+1) + ' / ' + fases.length + ' · ' + f.tiempo);
+    escribe(titulo, f.titulo);
     pasos.forEach((b,j) => {
       b.classList.toggle('pasada', j < n);
       if (j === n) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
     });
     ver('.previa').disabled = !n;
     ver('.proxima').disabled = ultima();
-    for (const [id,p] of partes) p.textContent = f.partes[id][2];
+    for (const [id,p] of partes) escribe(p,f.partes[id][2]);
     perspectiva(inicial);
     if (reproduciendo) cuenta(); else identifica();
   }

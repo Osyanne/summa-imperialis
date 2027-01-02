@@ -56,6 +56,6 @@ export function aplicada(id, { anterior = false, renovarApk = false, numero } = 
   if (!previa && !anterior) return; // Una instalación nueva no es una actualización.
   muestra(numero ? 'Edición ' + numero + ' instalada' : 'Summa Imperialis se actualizó',
     renovarApk ? 'Ya tienes la Academia y el buscador. Instala el APK ' + version + ' sobre el anterior para guardar las ilustraciones por Wi-Fi.'
-      : 'Elige una sesión de Academia, busca por nombre o pregunta y guarda lo que quieras repasar.',
-    renovarApk ? 'Actualizar APK' : 'Abrir Academia', renovarApk ? apk : '#academia', false);
+      : 'El mapa de Isstvan V prepara las maniobras de las siete fases al abrirse. Puedes seguir a un primarca durante toda la batalla.',
+    renovarApk ? 'Actualizar APK' : 'Ver Isstvan V', renovarApk ? apk : '#tactica/isstvan-v', false);
 }

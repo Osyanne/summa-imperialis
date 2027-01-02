@@ -70,13 +70,21 @@ def hud(browser, url):
     v('[data-unidad=ferrus]').tap()
     expect(v('.perspectiva select')).to_have_value('ferrus')
     parte_ferrus = v('[data-seleccion=ferrus]').element_handle()
+    trazados = v('.trazado').element_handles()
+    assert len(trazados) == 7
+    marca = v('.version-parte [data-lectura]').element_handle()
+    expect(v('.trazado.activa')).to_have_attribute('data-trazado','plan')
     v('.reproduce').tap()
     expect(v('.reproduce')).to_have_attribute('aria-label','Pausar batalla')
-    expect(v('.trazadores i').first).to_be_visible()
-    assert v('.trazadores i').first.evaluate('e=>e.getAnimations().length===1')
+    pulso = v('.trazado.activa .trazadores i').first
+    expect(pulso).to_be_visible()
+    assert pulso.evaluate('e=>e.getAnimations().length===1')
     expect(v('.urgall')).to_have_attribute('data-fase','descenso',timeout=12500)
+    expect(v('.trazado.activa')).to_have_attribute('data-trazado','descenso')
+    assert v('.trazado:not(.activa) .trazadores i').evaluate_all(
+        'ls=>ls.every(e=>!e.getAnimations().length)')
     v('.reproduce').tap()
-    assert v('.trazadores i').first.evaluate('e=>!e.getAnimations().length')
+    assert pulso.evaluate('e=>!e.getAnimations().length')
     assert v('.unidad').evaluate_all('bs=>bs.every(b=>!b.style.willChange)')
     assert v('.secuencia [aria-current] i').evaluate("e=>e.getAnimations()[0].playState") == 'paused'
     v('.reproduce').tap()
@@ -87,13 +95,39 @@ def hud(browser, url):
     expect(v('.unidad[data-color=oro]')).to_have_count(4)
     v('.proxima').tap()
     expect(v('.unidad[data-color=rojo]')).to_have_count(8)
+    expect(v('.claves span').nth(1)).to_have_text('8 con Horus')
+    expect(v('.claves span').last).to_be_hidden()
+    expect(v('.claves strong')).to_have_text('Cerco cerrado')
     expect(v('.bengala')).to_be_visible()
+    assert marca.get_attribute('data-marca') == 'fase-bengala-ferrus'
+    marca.query_selector('[data-valor=repasar]').evaluate('b=>b.click()')
+    v('.proxima').tap()
+    assert all(t.evaluate('e=>e.isConnected') for t in trazados)
+    assert marca.get_attribute('data-marca') == 'fase-duelos-ferrus'
+    expect(v('.version-parte [data-lectura] [data-valor=repasar]')).to_have_attribute('aria-pressed','false')
+    v('.previa').tap()
+    expect(v('.version-parte [data-lectura] [data-valor=repasar]')).to_have_attribute('aria-pressed','true')
     v('.proxima').tap()
     expect(v('.version-parte')).to_contain_text('espada de Laer')
     assert parte_ferrus.evaluate("e=>e.isConnected && e.parentNode.textContent.includes('espada de Laer')")
     assert p.url.endswith('#tactica/isstvan-v/duelos/ferrus')
     p.reload()
     expect(v('[data-unidad=ferrus]')).to_have_attribute('aria-pressed','true')
+    # Interrumpir el retorno al inicio sin esperar al reloj de la máquina.
+    # Un nuevo destino debe conservar el punto visible de las once fichas.
+    salto = p.evaluate("""() => {
+      const pasos = document.querySelectorAll('.secuencia button');
+      const fichas = [...document.querySelectorAll('.unidad')];
+      pasos[0].click();
+      const animaciones = fichas.flatMap(b=>b.getAnimations());
+      if (!animaciones.length) throw Error('No hay maniobras');
+      for (const a of animaciones) a.currentTime = 115;
+      const posiciones = () => fichas.map(b=>b.getBoundingClientRect());
+      const antes = posiciones();
+      pasos[5].click();
+      return Math.max(...posiciones().map((r,i) => Math.hypot(r.x-antes[i].x,r.y-antes[i].y)));
+    }""")
+    assert salto < 1, salto
     v('.reproduce').tap()
     v('.secuencia [aria-current] i').evaluate("e=>e.getAnimations()[0].finish()")
     expect(v('.reproduce')).to_have_attribute('aria-label','Repetir batalla')
@@ -208,6 +242,28 @@ def hud(browser, url):
     print('HUD verificado en vertical y horizontal.')
 
 
+def tactica_sin_movimiento(browser, url):
+    for ancho, alto in [(360,746), (1440,900)]:
+        p = browser.new_page(viewport={'width':ancho,'height':alto}, reduced_motion='reduce')
+        arte_local(p)
+        p.goto(url + '/?ligero#tactica/isstvan-v/plan/ferrus')
+        expect(p.locator('.unidad')).to_have_count(11)
+        estados = p.locator('.urgall').evaluate("""mapa => {
+          const pasos = document.querySelectorAll('.secuencia button');
+          return [...pasos].map(paso => {
+            paso.click();
+            const capas = [...mapa.querySelectorAll('.maniobras')].filter(
+              svg => getComputedStyle(svg).visibility === 'visible');
+            return capas.length === 1 &&
+              capas[0].parentElement.dataset.trazado === mapa.dataset.fase &&
+              !mapa.getAnimations({subtree:true}).length;
+          });
+        }""")
+        assert estados == [True] * 7, (ancho, estados)
+        p.close()
+    print('Cambio inmediato de fase con movimiento reducido en móvil y escritorio.')
+
+
 if __name__ == '__main__':
     with subprocess.Popen(['node','herramientas/servidor.js','0'], cwd=RAIZ,
                           stdout=subprocess.PIPE, text=True) as server:
@@ -216,6 +272,7 @@ if __name__ == '__main__':
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel='chrome')
                 hud(browser, url)
+                tactica_sin_movimiento(browser, url)
                 browser.close()
         finally:
             server.terminate()

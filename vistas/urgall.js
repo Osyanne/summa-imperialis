@@ -1,6 +1,6 @@
 // Relieve estático y trazos vectoriales. Los símbolos de unidad son botones
 // HTML, de modo que conservan su área táctil aunque cambie la escala del plano.
-import { refuerzos } from '../contenido/isstvan.js';
+import { fases, refuerzos } from '../contenido/isstvan.js';
 
 const tinta = { azul: '#7ee5ff', rojo: '#ff765f', oro: '#ffdb87' };
 const salidas = {
@@ -64,14 +64,12 @@ export function terreno(legiones) {
     </g>
     ${bastion}
   </svg>
-  <svg class="maniobras" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+  ${fases.map(fase => trazado(fase, legiones)).join('')}
   <span class="fuerte">Bastión de Horus</span>
   <div class="sectores" aria-hidden="true"><span>Ignis</span><span>Malleus</span><span>Umbral</span></div>
-  <div class="alertas" aria-hidden="true"></div>
   <div class="formaciones">${legiones.map(l => `<button type="button" class="unidad" data-unidad="${l.id}" title="${l.legion} · ${l.nombre}" aria-label="${l.numero} · ${l.nombre} · ${l.legion}">
     <b>${l.numero}</b><span>${l.id === 'alpharius' ? 'Alfa' : l.id === 'curze' ? 'Curze' : l.id === 'corax' ? 'Corax' : l.nombre.split(' ')[0]}</span>
-  </button>`).join('')}</div>
-  <div class="trazadores" aria-hidden="true"></div>`;
+  </button>`).join('')}</div>`;
 }
 
 const choque = (x,y,tipo) => `<i class="${tipo}" style="left:${x}%;top:${y}%"></i>`;
@@ -83,15 +81,14 @@ const efectos = {
   dispersion: choque(25,55,'perdida') + choque(48,37,'perdida'),
 };
 
-export function despliega(plano, fase, legiones, duracion) {
+// La geometría de cada fase es fija. Se analiza una vez al abrir el mapa.
+// Solo la capa activa dibuja sus efectos o mantiene animaciones en marcha.
+function trazado(fase, legiones) {
   const { id, partes } = fase;
-  const color = new Map(legiones.map(l => [l.id, bando(fase,l)]));
-  plano.dataset.fase = id;
-  plano.querySelector('.alertas').innerHTML = efectos[id] ?? '';
   const relevo = fase.desembarco ? `<path d="M80 862L207 800H283L314 775H686L717 800H793L920 862" fill="none" stroke="${tinta[fase.traicion ? 'rojo' : 'oro']}" stroke-width="11" opacity=".8" stroke-dasharray="23 7"/>` : '';
   const luces = [];
-  plano.querySelector('.maniobras').innerHTML = relevo + salidas[id].map(([origen,x,y]) => {
-    const [a,b] = partes[origen], c = color.get(origen);
+  const flechas = salidas[id].map(([origen,x,y]) => {
+    const [a,b] = partes[origen], c = bando(fase,legiones.find(l => l.id === origen));
     const cx = (a+x)/2 + (y-b)*.17, cy = (b+y)/2 - (x-a)*.17;
     const d = `M${a*10} ${b*10}Q${cx*10} ${cy*10} ${x*10} ${y*10}`;
     // El pulso pasa por el centro de la curva cuadrática sin repintar el SVG.
@@ -99,18 +96,57 @@ export function despliega(plano, fase, legiones, duracion) {
     return `<g fill="none" stroke="${tinta[c]}" stroke-width="8"><path d="${d}" stroke-width="16" opacity=".17"/>
       <path d="${d}" marker-end="url(#flecha-${c})"/></g>`;
   }).join('');
-  plano.querySelector('.trazadores').innerHTML = luces.join('');
-  for (const b of plano.querySelectorAll('.unidad')) {
-    const clave = b.dataset.unidad, [x,y] = partes[clave];
-    if (b.dataset.color !== color.get(clave)) b.dataset.color = color.get(clave);
-    b.classList.toggle('baja', id === 'dispersion' && ['vulkan','ferrus'].includes(clave));
-    // Una transición CSS también se dispararía al girar el móvil. Solo
-    // desplazamos las fichas que se hayan movido entre dos fases.
-    const anterior = b.style.transform;
-    b.style.transform = `translate(${x}cqw,${y}cqh) translate(-50%, -50%)`;
-    if (anterior && duracion && anterior !== b.style.transform) {
-      b.animate([{ transform: anterior }, { transform: b.style.transform }],
-        { duration: duracion, easing: 'cubic-bezier(.32,.05,.18,1)' });
+  return `<div class="trazado" data-trazado="${id}" aria-hidden="true">
+    <svg class="maniobras${fase.traicion ? ' cerco' : ''}" viewBox="0 0 1000 1000" preserveAspectRatio="none">${relevo}${flechas}</svg>
+    <div class="alertas">${efectos[id] ?? ''}</div>
+    <div class="trazadores">${luces.join('')}</div>
+  </div>`;
+}
+
+export function formaciones(plano, legiones) {
+  const unidades = [...plano.querySelectorAll('.unidad')];
+  const capas = new Map([...plano.querySelectorAll('.trazado')].map(c => [c.dataset.trazado,c]));
+  const posiciones = new Map(fases.map(fase => [fase, legiones.map(l => {
+    const [x,y] = fase.partes[l.id];
+    return {
+      sitio: `translate(${x}cqw,${y}cqh) translate(-50%, -50%)`,
+      color: bando(fase,l),
+      baja: fase.id === 'dispersion' && (l.id === 'vulkan' || l.id === 'ferrus'),
+    };
+  })]));
+  const movimientos = new Map();
+  let anterior;
+  function despliega(fase, duracion) {
+    const antes = posiciones.get(anterior);
+    const ahora = posiciones.get(fase);
+    // Si se salta de fase a mitad de una maniobra, partir de la posición
+    // visible. Agrupar las lecturas antes de escribir estilos. En reproducción
+    // normal las fichas ya han llegado y no hay que consultar el diseño.
+    const interrumpidas = new Map();
+    for (const [b, movimiento] of movimientos) {
+      if (movimiento.playState === 'running') interrumpidas.set(b, getComputedStyle(b).transform);
     }
+    plano.dataset.fase = fase.id;
+    if (anterior) capas.get(anterior.id).classList.remove('activa');
+    capas.get(fase.id).classList.add('activa');
+    unidades.forEach((b,i) => {
+      const {sitio,color,baja} = ahora[i], desde = antes?.[i];
+      if (color !== desde?.color) b.dataset.color = color;
+      if (baja !== desde?.baja) b.classList.toggle('baja', baja);
+      if (sitio === desde?.sitio) return;
+      movimientos.get(b)?.cancel();
+      b.style.transform = sitio;
+      if (desde && duracion) {
+        const origen = interrumpidas.get(b) ?? desde.sitio;
+        const movimiento = b.animate([{transform:origen},{transform:sitio}],
+          {duration:duracion, easing:'cubic-bezier(.32,.05,.18,1)'});
+        movimientos.set(b, movimiento);
+        movimiento.onfinish = () => {
+          if (movimientos.get(b) === movimiento) movimientos.delete(b);
+        };
+      }
+    });
+    anterior = fase;
   }
+  return { unidades, despliega };
 }

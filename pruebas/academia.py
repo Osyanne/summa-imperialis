@@ -93,16 +93,24 @@ def prueba(browser, url):
     p.keyboard.press("Escape")
     v(".ritmo-mapa").select_option("3000")
     v(".secuencia button").first.tap()
-    tiempo = p.evaluate("""() => new Promise(resolve => {
+    tiempo, reconstrucciones = p.evaluate("""() => new Promise(resolve => {
       const comienzo = performance.now(), mapa = document.querySelector('.urgall'), fases = [];
+      let cambios = 0;
+      const estructura = new MutationObserver(lista => { cambios += lista.length; });
+      estructura.observe(document.querySelector('.tactica'),{childList:true,subtree:true});
       const seguimiento = new MutationObserver(() => {
         fases.push([mapa.dataset.fase, Math.round(performance.now() - comienzo)]);
-        if (mapa.dataset.fase === 'dispersion') { seguimiento.disconnect(); resolve(fases); }
+        if (mapa.dataset.fase === 'dispersion') {
+          seguimiento.disconnect();
+          estructura.disconnect();
+          resolve([fases,cambios]);
+        }
       });
       seguimiento.observe(mapa,{attributes:true,attributeFilter:['data-fase']});
       document.querySelector('.reproduce').click();
-      setTimeout(() => resolve(fases),21000);
+      setTimeout(() => resolve([fases,cambios]),21000);
     })""")
+    assert not reconstrucciones, reconstrucciones
     assert len(tiempo) == 6 and 15500 <= tiempo[-1][1] <= 20000, tiempo
     assert not errores, errores
     print("Fases de Isstvan V y tiempo desde el inicio en ms", tiempo)

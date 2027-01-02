@@ -2,13 +2,25 @@ import { registros } from '../contenido/biblioteca.js';
 import { cambiaMarca, interes, guardados } from '../contenido/estudio.js';
 
 let progreso;
+const etiqueta = f => 'Mi aprendizaje · ' + f.nombre;
 export function marcas(id, secundaria = false) {
   const f = registros.get(id);
   if (!f) return '';
-  return `<div class="marcas" data-marca="${id}" ${secundaria ? '' : 'data-lectura'} role="group" aria-label="Mi aprendizaje · ${f.nombre}">
+  return `<div class="marcas" data-marca="${id}" ${secundaria ? '' : 'data-lectura'} role="group" aria-label="${etiqueta(f)}">
     ${[['conozco','Lo conozco'],['repasar','Quiero repasar']].map(([valor,texto]) =>
       `<button type="button" data-valor="${valor}" aria-pressed="${progreso?.marcas?.[id] === valor}">${texto}</button>`).join('')}
   </div>`;
+}
+
+// Durante la reproducción el lector sigue al mismo mando. Los botones se
+// conservan, pero el estado de aprendizaje pertenece a la nueva fase.
+export function actualizaMarca(grupo, id) {
+  const f = registros.get(id);
+  grupo.dataset.marca = id;
+  grupo.setAttribute('aria-label', etiqueta(f));
+  for (const b of grupo.children) {
+    b.setAttribute('aria-pressed', progreso?.marcas?.[id] === b.dataset.valor);
+  }
 }
 
 export function iniciaMarcas(ctx) {
@@ -45,7 +57,7 @@ export function iniciaMarcas(ctx) {
     if (sucio) { sucio = false; ctx.guardaEstudio(); }
   }
   const observador = new MutationObserver(cambia);
-  observador.observe(ctx.panel, { childList:true, subtree:true });
+  observador.observe(ctx.panel, { childList:true, subtree:true, attributes:true, attributeFilter:['data-marca'] });
   for (const d of document.querySelectorAll('dialog')) observador.observe(d, { childList:true, subtree:true, attributes:true, attributeFilter:['open'] });
   for (const e of ['visibilitychange','focus','blur','pageshow']) window.addEventListener(e,cambia);
   document.addEventListener('visibilitychange', cambia);

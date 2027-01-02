@@ -1768,7 +1768,9 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
   .mecanismo-carta svg { animation: barrido 95s linear infinite; }
   .mecanismo-carta i { animation: flota 9s linear infinite; }
   .movil .mini-carta i { animation-name: centellea; animation-duration: 3.4s; animation-iteration-count: infinite; }
-  .movil .portal-carta.en-reposo *, .movil:has(dialog[open]) .portal-carta *,
+  /* Acotar la pausa a los elementos animados. Un selector universal tras
+     :has() invalida el estilo de todo el documento al cambiar un texto. */
+  .movil .portal-carta.en-reposo :is(svg,i), .movil:has(dialog[open]) .portal-carta :is(svg,i),
   .movil:has(dialog[open]) :is(.astro i,.punto-hito)::after, .movil:has(dialog[open]) .holomesa .carta::before {
     animation-play-state: paused;
   }
@@ -1804,7 +1806,8 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
   100% { opacity: 0; transform: translateY(-.5rem); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .movil *, .movil *::before, .movil *::after, .movil dialog::backdrop {
+  .movil *, .movil *::before, .movil *::after, .movil dialog::backdrop,
+  .tactica *, .tactica *::before, .tactica *::after {
     animation: none !important; transition: none !important;
   }
 }
@@ -1857,14 +1860,18 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
 .relieve, .maniobras, .alertas, .trazadores { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* La bengala cambia el tinte junto con las flechas. El relieve y la muralla
    permanecen en la capa de fondo durante las siete fases. */
-.urgall .maniobras {
-  transform: translateZ(0);
+.trazado { display: contents; }
+.trazado:not(.activa) :is(.alertas,.trazadores) { display: none; }
+.trazado .maniobras {
+  opacity: 0; visibility: hidden;
   background: linear-gradient(#c53a222d 26%,transparent 39%, #3694ce1a 64%, transparent 75%, #ad77382e);
 }
-.urgall:is([data-fase="bengala"],[data-fase="duelos"],[data-fase="dispersion"]) .maniobras {
+.trazado.activa .maniobras { opacity: 1; visibility: visible; transform: translateZ(0); }
+.trazado .maniobras.cerco {
   background: linear-gradient(#ca29152e,transparent 48%, #ce2d112e 82%);
 }
 .urgall .formaciones { position: absolute; inset: 0; transform: translateZ(0); }
+.urgall .trazadores { z-index: 1; }
 .fuerte, .sectores {
   position: absolute; font: clamp(.65rem,2.7cqmin,1rem)/1 Georgia,serif;
   color: #ffe2ab; letter-spacing: .14em; text-transform: uppercase; text-align: center;
@@ -1933,7 +1940,7 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
   display: flex; justify-content: space-evenly; align-items: center; gap: .2rem; min-height: 2.1rem;
   background: #120e0c; border-block: 1px solid #795835; font: .9rem/1 Georgia,serif;
 }
-.claves span { display: flex; align-items: center; gap: .32rem; color: var(--azul); }
+.claves span:not([hidden]) { display: flex; align-items: center; gap: .32rem; color: var(--azul); }
 .claves span::before { content: ""; width: .48rem; height: .48rem; border: 1px solid; border-radius: 50%; }
 .claves span:nth-child(2) { color: var(--rojo); }
 .claves span:nth-child(2)::before { border-radius: 0; transform: rotate(45deg); }
@@ -1960,14 +1967,15 @@ body:is([data-modo="carga"],[data-modo="entrada"]) .novedad, body:has(dialog[ope
 .alertas .descarga-iv { width: 39cqmin; }
 .alertas .perdida { width: 27cqmin; background: radial-gradient(#130e0b,#000a 23%, transparent 70%); }
 @media (prefers-reduced-motion: no-preference) {
-  .urgall.en-curso .trazadores i {
+  .trazado .maniobras { transition: opacity .18s ease-out, visibility .18s; }
+  .urgall.en-curso .activa .trazadores i {
     position: absolute; top: -.19rem; left: -.19rem; opacity: 0;
     width: .38rem; height: .38rem; border-radius: 50%; background: #fff4c4;
     box-shadow: 0 0 .34rem #ffedbd;
     animation: pulso-avance 2.3s ease-in-out infinite;
   }
   .urgall.en-curso .trazadores i:nth-child(even) { animation-delay: .3s; }
-  .urgall.en-curso[data-fase="bengala"] .trazadores i { animation-delay: 1.2s; }
+  .urgall.en-curso [data-trazado="bengala"] .trazadores i { animation-delay: 1.2s; }
   .alertas .bengala { animation: senal-roja 2.8s ease-out; }
   .alertas .impacto, .alertas .descarga-iv { animation: fuego-urgall 1.5s .64s both; }
   .alertas .impacto:nth-child(2n) { animation-delay: 1s; }

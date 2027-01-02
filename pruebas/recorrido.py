@@ -480,6 +480,7 @@ def explorar_y_escuchar(pagina, url):
     pagina.evaluate("voces[0].onend()")
     assert pagina.evaluate("voces.length") == 2
     ver(".salir").tap()
+    expect(ver("article h2")).to_have_text("Gran Fisura")
     assert pagina.evaluate("voces.at(-1).cancelada")
     pagina.goto(url + "/?ligero#galaxia-en-guerra/3")
     pagina.reload()

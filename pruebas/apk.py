@@ -140,6 +140,8 @@ def prueba(z, navegador):
     v(".posicion-voz input").fill("6")
     p.wait_for_function("Number(document.querySelector('.posicion-voz input').value) > 6")
     v("[data-cambia]:not(.discreto)").tap()
+    # Dejar que el cambio de hash guarde la segunda escena antes de salir.
+    expect(v(".panel h2")).to_have_text("Un millón de mundos")
     p.goto(URL + "#archivo/horus")
     v(".etapas button").last.tap()
     expect(v(".ventana .pasaje h3").last).to_be_in_viewport()
@@ -170,6 +172,7 @@ def prueba(z, navegador):
     expect(v(".paso-atlas select")).to_have_value("eternidad")
     v(".novedad .boton").tap()
     expect(v(".novedad")).to_have_count(0)
+    expect(v(".urgall")).to_have_attribute("data-fase", "plan")
     p.goto(URL + "#historiador/cadia")
     p.reload()
     expect(v(".refrendo .signatario")).to_have_text("Selene")
